@@ -26,8 +26,8 @@ const DUMMY_HASH = await argon2.hash("not-a-real-password", ARGON);
 
 async function startSession(res: import("express").Response, user: { id: string; role: any }, familyId?: string) {
   const refresh = await issueRefresh(user.id, familyId);
+  // M-4: the access token travels only in an HttpOnly cookie; it is never returned in a JSON body.
   setSessionCookies(res, signAccess(user.id, user.role), refresh);
-  return signAccess(user.id, user.role);
 }
 
 async function createVerification(userId: string, email: string) {
@@ -45,8 +45,8 @@ authRouter.post("/register", authLimiter, wrap(async (req, res) => {
     data: { name: data.name, email: data.email, passwordHash: await argon2.hash(data.password, ARGON), role: "STUDENT", studentProfile: { create: {} } },
   });
   const code = await createVerification(user.id, user.email);
-  const accessToken = await startSession(res, user);
-  ok(res, { user: publicUser(user), accessToken, ...(env.EXPOSE_DEV_TOKENS ? { devVerificationCode: code } : {}) }, 201);
+  await startSession(res, user);
+  ok(res, { user: publicUser(user), ...(env.EXPOSE_DEV_TOKENS ? { devVerificationCode: code } : {}) }, 201);
 }));
 
 authRouter.post("/login", loginLimiter, wrap(async (req, res) => {
@@ -60,29 +60,40 @@ authRouter.post("/login", loginLimiter, wrap(async (req, res) => {
   }
   await clearLoginFailures(email);
   if (user.status !== "ACTIVE") throw new AppError(403, "ACCOUNT_DISABLED", "This account has been paused. Please contact your administrator.");
-  const accessToken = await startSession(res, user);
-  ok(res, { user: publicUser(user), accessToken });
+  await startSession(res, user);
+  ok(res, { user: publicUser(user) });
 }));
 
+/** Refresh token from the HttpOnly cookie; a body token is accepted only on the test/API-client path. */
+const refreshTokenFrom = (req: import("express").Request) =>
+  (req.cookies?.[REFRESH_COOKIE] as string | undefined) ?? (env.ALLOW_BEARER_AUTH && typeof req.body?.refreshToken === "string" ? (req.body.refreshToken as string) : undefined);
+
 authRouter.post("/refresh", wrap(async (req, res) => {
-  const token = req.cookies?.[REFRESH_COOKIE] as string | undefined ?? (typeof req.body?.refreshToken === "string" ? req.body.refreshToken : undefined);
+  const token = refreshTokenFrom(req);
   if (!token) throw unauthorized("No refresh token");
   const row = await prisma.refreshToken.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } });
   if (!row) throw unauthorized("Invalid refresh token");
   if (row.revokedAt) {
+    // Rotated moments ago: almost certainly a second tab that read the cookie before the first tab's response landed.
+    if (Date.now() - row.revokedAt.getTime() <= env.REFRESH_RACE_GRACE_MS) throw new AppError(401, "REFRESH_RACE", "Your session was just refreshed in another tab. Retry the request.");
     // A rotated token was presented again: assume theft and revoke the whole family.
     await prisma.refreshToken.updateMany({ where: { familyId: row.familyId, revokedAt: null }, data: { revokedAt: new Date() } });
     clearSessionCookies(res);
     throw unauthorized("Session no longer valid. Please log in again.");
   }
   if (row.expiresAt < new Date() || row.user.status !== "ACTIVE" || row.user.deletedAt) { clearSessionCookies(res); throw unauthorized("Session expired"); }
-  await prisma.refreshToken.update({ where: { id: row.id }, data: { revokedAt: new Date() } });
-  const accessToken = await startSession(res, row.user, row.familyId);
-  ok(res, { user: publicUser(row.user), accessToken });
+  // L-1: claim the token with ONE conditional write. Exactly one of any number of parallel requests carrying
+  // the same cookie sees count === 1 and may mint the next token. A loser (e.g. a second tab firing at the same
+  // instant) gets a retryable error and must NOT revoke the family: its browser already holds, or is about to
+  // receive, the winner's new cookie.
+  const claimed = await prisma.refreshToken.updateMany({ where: { id: row.id, revokedAt: null }, data: { revokedAt: new Date() } });
+  if (claimed.count !== 1) throw new AppError(401, "REFRESH_RACE", "Your session was just refreshed in another tab. Retry the request.");
+  await startSession(res, row.user, row.familyId);
+  ok(res, { user: publicUser(row.user) });
 }));
 
 authRouter.post("/logout", wrap(async (req, res) => {
-  const token = req.cookies?.[REFRESH_COOKIE] as string | undefined ?? (typeof req.body?.refreshToken === "string" ? req.body.refreshToken : undefined);
+  const token = refreshTokenFrom(req);
   if (token) await prisma.refreshToken.updateMany({ where: { tokenHash: sha256(token), revokedAt: null }, data: { revokedAt: new Date() } });
   clearSessionCookies(res);
   ok(res, { loggedOut: true });
@@ -119,7 +130,11 @@ authRouter.post("/forgot", authLimiter, wrap(async (req, res) => {
   let devToken: string | undefined;
   if (user && user.status === "ACTIVE" && !user.deletedAt) {
     const secret = randomToken(32);
-    const row = await prisma.oneTimeToken.create({ data: { userId: user.id, type: "PASSWORD_RESET", tokenHash: sha256(secret), expiresAt: new Date(Date.now() + 30 * 60_000) } });
+    // L-3: issuing a new reset link invalidates every earlier unused one, so only the newest email works.
+    const [, row] = await prisma.$transaction([
+      prisma.oneTimeToken.updateMany({ where: { userId: user.id, type: "PASSWORD_RESET", usedAt: null }, data: { usedAt: new Date() } }),
+      prisma.oneTimeToken.create({ data: { userId: user.id, type: "PASSWORD_RESET", tokenHash: sha256(secret), expiresAt: new Date(Date.now() + 30 * 60_000) } }),
+    ]);
     devToken = `${row.id}.${secret}`;
     const resetUrl = `${env.FRONTEND_URL.replace(/\/$/, "")}/#/reset?token=${encodeURIComponent(devToken)}`;
     await sendMail(user.email, "Reset your Raah.AI password", `Use this secure link to choose a new password (valid 30 minutes):\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`);

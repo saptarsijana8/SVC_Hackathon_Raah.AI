@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { prisma } from "../src/db.js";
 import { ai } from "../src/services/aiClient.js";
 import { AppError } from "../src/utils/errors.js";
-import { RESUME_LINES, app, login, makeUser, makePdf, resetDb, type Client } from "./helpers.js";
+import { PASSWORD, RESUME_LINES, app, login, makeUser, makePdf, resetDb, type Client } from "./helpers.js";
 
 let student: Client, other: Client, admin: Client;
 
@@ -259,7 +259,13 @@ describe("feedback, export and account deletion", () => {
     expect((await other.del("/students/me").send({ confirm: "nope" })).status).toBe(400);
     const up = await request(app).post("/api/v1/resumes/upload").set("Authorization", `Bearer ${other.token}`).attach("file", makePdf(RESUME_LINES), { filename: "r.pdf", contentType: "application/pdf" });
     const stored = (await prisma.resume.findUniqueOrThrow({ where: { id: up.body.data.id } })).storedName;
-    expect((await other.del("/students/me").send({ confirm: "DELETE" })).status).toBe(200);
+    // L-4: the confirmation word alone, or a wrong password, must not delete anything.
+    expect((await other.del("/students/me").send({ confirm: "DELETE" })).status).toBe(400);
+    const wrong = await other.del("/students/me").send({ confirm: "DELETE", password: "not-my-password-1" });
+    expect(wrong.status).toBe(403); expect(wrong.body.error.code).toBe("PASSWORD_INCORRECT");
+    expect(await prisma.user.count({ where: { email: "o@x.com" } })).toBe(1);
+    expect(fs.existsSync(`./storage/test-uploads/${stored}`)).toBe(true);
+    expect((await other.del("/students/me").send({ confirm: "DELETE", password: PASSWORD })).status).toBe(200);
     expect(await prisma.user.count({ where: { email: "o@x.com" } })).toBe(0);
     expect(fs.existsSync(`./storage/test-uploads/${stored}`)).toBe(false);
     expect((await other.get("/students/me")).status).toBe(401);

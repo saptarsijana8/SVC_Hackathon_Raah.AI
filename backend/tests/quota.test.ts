@@ -1,7 +1,7 @@
 // M-2: per-user daily AI quota, resume cap, storage alert flag.
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { PASSWORD, makePdf, makeUser, resetDb } from "./helpers.js";
+import { PASSWORD, bearerFrom, makePdf, makeUser, resetDb } from "./helpers.js";
 
 async function freshApp(env: Record<string, string>) {
   vi.resetModules();
@@ -10,7 +10,7 @@ async function freshApp(env: Record<string, string>) {
 }
 async function signIn(app: any, email: string) {
   const r = await request(app).post("/api/v1/auth/login").send({ email, password: PASSWORD });
-  return { Authorization: `Bearer ${r.body.data.accessToken}` };
+  return bearerFrom(r);
 }
 beforeEach(resetDb);
 afterAll(() => vi.unstubAllEnvs());

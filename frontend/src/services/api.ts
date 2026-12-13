@@ -8,6 +8,14 @@ interface Envelope<T> { success: boolean; data?: T; error?: { code: string; mess
 
 const csrf = () => document.cookie.split("; ").find((c) => c.startsWith("raah_csrf="))?.split("=")[1] ?? "";
 
+async function refreshOnce(): Promise<void> {
+  try { await raw("POST", "/auth/refresh", undefined, false); }
+  catch (e) {
+    if (e instanceof ApiError && e.code === "REFRESH_RACE") { await new Promise((r) => setTimeout(r, 400)); await raw("POST", "/auth/refresh", undefined, false); return; }
+    throw e;
+  }
+}
+
 async function raw<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
   const isForm = body instanceof FormData;
   const res = await fetch(`${BASE}${path}`, {
@@ -17,7 +25,9 @@ async function raw<T>(method: string, path: string, body?: unknown, retry = true
   }).catch(() => { throw new ApiError(0, "NETWORK", "You appear to be offline. Your progress is safe."); });
   if (res.status === 401 && retry && !path.startsWith("/auth/")) {
     // Access token expired: rotate the refresh token once, then retry.
-    try { await raw("POST", "/auth/refresh", undefined, false); return raw<T>(method, path, body, false); } catch { /* fall through */ }
+    // If another tab rotated the token at the same instant (REFRESH_RACE) its new cookie is already in the shared
+    // jar, so wait a beat and use it instead of giving up.
+    try { await refreshOnce(); return raw<T>(method, path, body, false); } catch { /* fall through */ }
   }
   const json = (await res.json().catch(() => null)) as Envelope<T> | null;
   if (!res.ok || !json?.success) throw new ApiError(res.status, json?.error?.code ?? "UNKNOWN", json?.error?.message ?? "Something went wrong", json?.error?.details);
@@ -53,5 +63,5 @@ export const studentApi = {
   saveProfile: (data: Record<string, unknown>) => api.put<any>("/students/me", data),
   academics: () => api.get<any>("/students/academics"),
   exportData: () => api.get<any>("/students/me/export"),
-  deleteAccount: () => api.del<{ deleted: boolean }>("/students/me", { confirm: "DELETE" }),
+  deleteAccount: (password: string) => api.del<{ deleted: boolean }>("/students/me", { confirm: "DELETE", password }),
 };

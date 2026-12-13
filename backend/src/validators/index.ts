@@ -38,7 +38,7 @@ export const studentProfileSchema = z.object({
   onboardingDone: z.boolean(),
 }).partial();
 
-export const deleteAccountSchema = z.object({ confirm: z.literal("DELETE") });
+export const deleteAccountSchema = z.object({ confirm: z.literal("DELETE"), password: z.string().min(1).max(128) });
 
 const assessmentBase = z.object({
   subject: z.string().trim().min(1).max(60),

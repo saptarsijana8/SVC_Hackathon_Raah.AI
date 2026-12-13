@@ -1,7 +1,7 @@
 // M-1: unverified students cannot use student features, uploads or AI routes.
 import request from "supertest";
 import { beforeAll, describe, expect, it } from "vitest";
-import { app, login, makeUser, makePdf, resetDb, type Client } from "./helpers.js";
+import { PASSWORD, app, login, makeUser, makePdf, resetDb, type Client } from "./helpers.js";
 
 let unverified: Client;
 beforeAll(async () => {
@@ -54,7 +54,7 @@ describe("M-1 email verification gate", () => {
   it("an unverified student can delete their own account", async () => {
     await makeUser("STUDENT", "bye@x.com", { verified: false });
     const c = await login("bye@x.com");
-    const r = await c.del("/students/me").send({ confirm: "DELETE" });
+    const r = await c.del("/students/me").send({ confirm: "DELETE", password: PASSWORD });
     expect(r.status).toBe(200);
   });
 });

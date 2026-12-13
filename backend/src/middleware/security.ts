@@ -24,11 +24,11 @@ export const aiLimiter = rateLimit({ windowMs: 60_000, limit: env.RATE_LIMIT_AI_
 
 /**
  * CSRF protection (double-submit cookie). Applies only to cookie-authenticated, state-changing requests.
- * Requests that authenticate with an Authorization header are not browser-ambient and are exempt.
+ * Bearer-authenticated requests (only possible when ALLOW_BEARER_AUTH is on) are not browser-ambient and are exempt.
  */
 export function csrfProtect(req: Request, _res: Response, next: NextFunction) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-  if (req.headers.authorization) return next();
+  if (env.ALLOW_BEARER_AUTH && req.headers.authorization) return next();
   const usesCookieAuth = Boolean(req.cookies?.[ACCESS_COOKIE] || req.cookies?.[REFRESH_COOKIE]);
   if (!usesCookieAuth) return next();
   const cookie = req.cookies?.[CSRF_COOKIE] as string | undefined;

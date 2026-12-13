@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { prisma } from "../db.js";
+import { env } from "../config/env.js";
 import { ACCESS_COOKIE, verifyAccess } from "../services/tokens.js";
 import { AppError, forbidden, unauthorized, wrap } from "../utils/errors.js";
 import type { Role } from "../generated/prisma/client.js";
@@ -9,9 +10,10 @@ declare module "express-serve-static-core" {
   interface Request { user?: AuthUser }
 }
 
-/** Accepts `Authorization: Bearer` (API clients/tests) or the HttpOnly access cookie (browser). */
+/** Authenticates with the HttpOnly access cookie (browser). `Authorization: Bearer` is honoured only when ALLOW_BEARER_AUTH=true. */
 export const authenticate = wrap(async (req, _res, next) => {
-  const header = req.headers.authorization;
+  // Bearer tokens are a non-browser path and only exist when ALLOW_BEARER_AUTH is on (tests / API clients).
+  const header = env.ALLOW_BEARER_AUTH ? req.headers.authorization : undefined;
   const token = header?.startsWith("Bearer ") ? header.slice(7) : (req.cookies?.[ACCESS_COOKIE] as string | undefined);
   if (!token) throw unauthorized();
   const claims = verifyAccess(token);

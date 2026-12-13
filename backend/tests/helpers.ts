@@ -18,11 +18,19 @@ export async function makeUser(role: "STUDENT" | "TEACHER" | "ADMIN", email: str
   return user;
 }
 
-/** Log in and return a bearer-token client (API-style auth). */
+/** Value of a Set-Cookie cookie on a response (the access token now only ever travels in a cookie). */
+export function cookieValue(res: { headers: Record<string, any> }, name: string): string | undefined {
+  const list = (res.headers["set-cookie"] ?? []) as string[];
+  return list.find((c) => c.startsWith(`${name}=`))?.split(";")[0].slice(name.length + 1);
+}
+/** Authorization header built from the access cookie of a login/register response (test-only bearer path). */
+export const bearerFrom = (res: { headers: Record<string, any> }) => ({ Authorization: `Bearer ${cookieValue(res, "raah_access")}` });
+
+/** Log in and return a bearer-token client (API-style auth, enabled by ALLOW_BEARER_AUTH in the test config). */
 export async function login(email: string) {
   const r = await request(app).post("/api/v1/auth/login").send({ email, password: PASSWORD });
   if (r.status !== 200) throw new Error(`login failed ${r.status} ${JSON.stringify(r.body)}`);
-  const token = r.body.data.accessToken as string;
+  const token = cookieValue(r, "raah_access") as string;
   const h = { Authorization: `Bearer ${token}` };
   return {
     token, user: r.body.data.user,

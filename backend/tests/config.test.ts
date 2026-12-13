@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const PROD = {
   NODE_ENV: "production", COOKIE_SECURE: "true", EMAIL_MODE: "smtp", SMTP_HOST: "smtp.example.test", SMTP_USER: "u", SMTP_PASS: "p",
-  EXPOSE_DEV_TOKENS: "false",
+  EXPOSE_DEV_TOKENS: "false", ALLOW_BEARER_AUTH: "false",
 };
 
 async function loadEnv(overrides: Record<string, string | undefined>) {
@@ -34,6 +34,9 @@ describe("M-3 production startup guard", () => {
   it("does not require COOKIE_SECURE outside production (local dev/test over http)", async () => {
     const r = await loadEnv({ NODE_ENV: "development", COOKIE_SECURE: "false", EMAIL_MODE: "console" });
     expect(r.error).toBeUndefined();
+  });
+  it("refuses the test-only bearer path in production (M-4)", async () => {
+    expect((await loadEnv({ ALLOW_BEARER_AUTH: "true" })).error).toBe("exit:1");
   });
   it("refuses SameSite=None without Secure", async () => {
     const r = await loadEnv({ NODE_ENV: "development", COOKIE_SECURE: "false", COOKIE_SAMESITE: "none", EMAIL_MODE: "console" });

@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import request from "supertest";
 import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../src/db.js";
-import { PASSWORD, app, login, makeUser, resetDb } from "./helpers.js";
+import { PASSWORD, app, bearerFrom, cookieValue, login, makeUser, resetDb } from "./helpers.js";
 
 const api = (p: string) => `/api/v1${p}`;
 const reg = (email: string, over: object = {}) => request(app).post(api("/auth/register")).send({ name: "Test Student", email, password: PASSWORD, acceptTerms: true, ...over });
@@ -115,7 +115,7 @@ describe("email verification and password reset", () => {
   it("verifies email with the 6-digit code; wrong code fails", async () => {
     const r = await reg("verify@x.com");
     const code = r.body.data.devVerificationCode as string;
-    const h = { Authorization: `Bearer ${r.body.data.accessToken}` };
+    const h = bearerFrom(r);
     expect((await request(app).post(api("/auth/verify-email")).set(h).send({ code: code === "000000" ? "111111" : "000000" })).status).toBe(400);
     expect((await request(app).post(api("/auth/verify-email")).set(h).send({ code })).status).toBe(200);
     expect((await request(app).get(api("/auth/me")).set(h)).body.data.emailVerified).toBe(true);

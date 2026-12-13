@@ -15,6 +15,7 @@ export default defineConfig({
       UPLOAD_DIR: "./storage/test-uploads",
       MAX_UPLOAD_MB: "1",
       EXPOSE_DEV_TOKENS: "true",
+      ALLOW_BEARER_AUTH: "true", // test-only credential path; the app default is off and production refuses it
       RATE_LIMIT_AUTH_MAX: "10000",
       RATE_LIMIT_GENERAL_MAX: "100000",
       RATE_LIMIT_AI_MAX: "100000",

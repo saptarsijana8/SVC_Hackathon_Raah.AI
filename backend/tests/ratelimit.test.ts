@@ -1,7 +1,7 @@
 // H-3 (per-account lock, trusted-proxy handling). H-2 limiter scoping is covered in the same file below.
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { PASSWORD, makeUser, resetDb } from "./helpers.js";
+import { PASSWORD, bearerFrom, makeUser, resetDb } from "./helpers.js";
 
 type AppFactory = typeof import("../src/app.js").createApp;
 async function freshApp(env: Record<string, string>, options?: Parameters<AppFactory>[0]) {
@@ -116,7 +116,7 @@ describe("H-2 limiter scoping on /auth/*", () => {
     await makeUser("STUDENT", "v@x.com");
     const app = await freshApp({ RATE_LIMIT_AUTH_MAX: "3", RATE_LIMIT_GENERAL_MAX: "100000", LOGIN_MAX_FAILURES: "100" });
     const login = await post(app, "/login", { email: "v@x.com", password: PASSWORD });
-    const h = { Authorization: `Bearer ${login.body.data.accessToken}` };
+    const h = bearerFrom(login);
     const codes: number[] = [];
     for (let i = 0; i < 5; i++) codes.push((await post(app, "/resend-verification", {}, h)).status);
     expect(codes.slice(3)).toEqual([429, 429]);

@@ -28,6 +28,9 @@ const schema = z.object({
   FRONTEND_URL: z.string().url().default("http://localhost:5173"),
   // When true (never in production) auth endpoints echo verification / reset codes so the flow can be tested without email.
   EXPOSE_DEV_TOKENS: bool.default(false),
+  // Test/API-client credential path (M-4): accept `Authorization: Bearer` and a body refreshToken. Browsers never need
+  // this - the SPA uses HttpOnly cookies - so it is off by default and refused in production.
+  ALLOW_BEARER_AUTH: bool.default(false),
   RATE_LIMIT_AUTH_MAX: z.coerce.number().default(20),
   RATE_LIMIT_GENERAL_MAX: z.coerce.number().default(300),
   RATE_LIMIT_AI_MAX: z.coerce.number().default(20),
@@ -39,6 +42,9 @@ const schema = z.object({
   MAX_RESUMES_PER_USER: z.coerce.number().int().min(1).default(5),
   // Log a warning (and flag it on the admin dashboard) when stored resumes exceed this many MB.
   UPLOAD_ALERT_MB: z.coerce.number().min(1).default(2048),
+  // L-1: a refresh token that was rotated less than this many ms ago is treated as a lost race (retryable 401, family
+  // kept) instead of theft. 0 = strict reuse detection. Within the window a replay yields nothing: no token is issued.
+  REFRESH_RACE_GRACE_MS: z.coerce.number().int().min(0).max(10_000).default(0),
   // Per-account lock: after this many failures inside the window, further sign-ins for that email are refused.
   LOGIN_MAX_FAILURES: z.coerce.number().int().min(1).default(8),
   LOGIN_FAILURE_WINDOW_MIN: z.coerce.number().int().min(1).default(15),
@@ -52,6 +58,10 @@ if (!parsed.success) {
 export const env = parsed.data;
 if (env.NODE_ENV === "production" && env.EXPOSE_DEV_TOKENS) {
   console.error("EXPOSE_DEV_TOKENS must not be enabled in production");
+  process.exit(1);
+}
+if (env.NODE_ENV === "production" && env.ALLOW_BEARER_AUTH) {
+  console.error("ALLOW_BEARER_AUTH must not be enabled in production");
   process.exit(1);
 }
 if (env.NODE_ENV === "production" && !env.COOKIE_SECURE) {

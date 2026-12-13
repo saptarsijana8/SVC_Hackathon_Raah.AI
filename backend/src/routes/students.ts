@@ -5,7 +5,9 @@ import { authenticate, requireRole, requireVerifiedStudent } from "../middleware
 import { body } from "../middleware/validate.js";
 import { storage } from "../services/storage.js";
 import { attendanceSummary, summariseSubjects } from "../services/academics.js";
-import { notFound, ok, wrap } from "../utils/errors.js";
+import argon2 from "argon2";
+import { assertLoginAllowed, clearLoginFailures, recordLoginFailure } from "../services/loginGuard.js";
+import { AppError, notFound, ok, wrap } from "../utils/errors.js";
 import { audit } from "../utils/audit.js";
 import { deleteAccountSchema, studentProfileSchema } from "../validators/index.js";
 
@@ -107,8 +109,17 @@ studentsRouter.get("/me/export", wrap(async (req, res) => {
 }));
 
 studentsRouter.delete("/me", wrap(async (req, res) => {
-  body(req, deleteAccountSchema);
+  const { password } = body(req, deleteAccountSchema);
   const uid = req.user!.id;
+  // L-4: a stolen or left-open session must not be enough to erase an account. Re-enter the password; wrong
+  // guesses count towards the same per-account lock as sign-in so this route cannot be used to brute-force it.
+  await assertLoginAllowed(req.user!.email);
+  const account = await prisma.user.findUniqueOrThrow({ where: { id: uid }, select: { passwordHash: true } });
+  if (!(await argon2.verify(account.passwordHash, password).catch(() => false))) {
+    await recordLoginFailure(req.user!.email);
+    throw new AppError(403, "PASSWORD_INCORRECT", "That password is incorrect.");
+  }
+  await clearLoginFailures(req.user!.email);
   const files = await prisma.resume.findMany({ where: { userId: uid }, select: { storedName: true } });
   await Promise.all(files.map((f) => storage.remove(f.storedName)));
   await audit(req, null, "student.delete_account", "user", uid);

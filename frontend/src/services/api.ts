@@ -1,0 +1,57 @@
+// Centralised API client for the Raah.AI backend. Session lives in HttpOnly cookies; the CSRF token cookie is echoed in a header.
+const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api/v1";
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string, public details?: unknown) { super(message); }
+}
+interface Envelope<T> { success: boolean; data?: T; error?: { code: string; message: string; details?: unknown } }
+
+const csrf = () => document.cookie.split("; ").find((c) => c.startsWith("raah_csrf="))?.split("=")[1] ?? "";
+
+async function raw<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
+  const isForm = body instanceof FormData;
+  const res = await fetch(`${BASE}${path}`, {
+    method, credentials: "include",
+    headers: { ...(body && !isForm ? { "Content-Type": "application/json" } : {}), ...(method !== "GET" ? { "X-CSRF-Token": csrf() } : {}) },
+    body: body ? (isForm ? (body as FormData) : JSON.stringify(body)) : undefined,
+  }).catch(() => { throw new ApiError(0, "NETWORK", "You appear to be offline. Your progress is safe."); });
+  if (res.status === 401 && retry && !path.startsWith("/auth/")) {
+    // Access token expired: rotate the refresh token once, then retry.
+    try { await raw("POST", "/auth/refresh", undefined, false); return raw<T>(method, path, body, false); } catch { /* fall through */ }
+  }
+  const json = (await res.json().catch(() => null)) as Envelope<T> | null;
+  if (!res.ok || !json?.success) throw new ApiError(res.status, json?.error?.code ?? "UNKNOWN", json?.error?.message ?? "Something went wrong", json?.error?.details);
+  return json.data as T;
+}
+
+export const api = {
+  get: <T>(p: string) => raw<T>("GET", p),
+  post: <T>(p: string, b?: unknown) => raw<T>("POST", p, b ?? {}),
+  put: <T>(p: string, b?: unknown) => raw<T>("PUT", p, b ?? {}),
+  patch: <T>(p: string, b?: unknown) => raw<T>("PATCH", p, b ?? {}),
+  del: <T>(p: string, b?: unknown) => raw<T>("DELETE", p, b ?? {}),
+  upload: <T>(p: string, form: FormData) => raw<T>("POST", p, form),
+};
+
+export type Role = "STUDENT" | "TEACHER" | "ADMIN";
+export interface SessionUser { id: string; email: string; name: string; role: Role; emailVerified: boolean }
+
+export const auth = {
+  register: (d: { name: string; email: string; password: string; acceptTerms: true }) => api.post<{ user: SessionUser }>("/auth/register", d),
+  login: (email: string, password: string) => api.post<{ user: SessionUser }>("/auth/login", { email, password }),
+  logout: () => api.post("/auth/logout"),
+  me: () => api.get<SessionUser & { onboardingDone: boolean | null }>("/auth/me"),
+  verifyEmail: (code: string) => api.post("/auth/verify-email", { code }),
+  resendVerification: () => api.post<{ sent: boolean; devVerificationCode?: string }>("/auth/resend-verification"),
+  forgot: (email: string) => api.post("/auth/forgot", { email }),
+  reset: (token: string, password: string) => api.post("/auth/reset", { token, password }),
+};
+
+export const studentApi = {
+  dashboard: () => api.get<any>("/students/dashboard"),
+  profile: () => api.get<any>("/students/me"),
+  saveProfile: (data: Record<string, unknown>) => api.put<any>("/students/me", data),
+  academics: () => api.get<any>("/students/academics"),
+  exportData: () => api.get<any>("/students/me/export"),
+  deleteAccount: () => api.del<{ deleted: boolean }>("/students/me", { confirm: "DELETE" }),
+};

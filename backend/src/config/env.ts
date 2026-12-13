@@ -1,0 +1,54 @@
+import "dotenv/config";
+import { z } from "zod";
+
+const bool = z.enum(["true", "false"]).transform((v) => v === "true");
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().default(4000),
+  DATABASE_URL: z.string().min(1),
+  JWT_ACCESS_SECRET: z.string().min(32, "JWT_ACCESS_SECRET must be at least 32 characters"),
+  ACCESS_TTL_MIN: z.coerce.number().default(15),
+  REFRESH_TTL_DAYS: z.coerce.number().default(14),
+  COOKIE_SECURE: bool.default("false"),
+  COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
+  CORS_ORIGINS: z.string().default("http://localhost:5173"),
+  AI_SERVICE_URL: z.string().url().default("http://localhost:8000"),
+  AI_INTERNAL_TOKEN: z.string().min(16, "AI_INTERNAL_TOKEN must be at least 16 characters"),
+  AI_TIMEOUT_MS: z.coerce.number().default(60000),
+  UPLOAD_DIR: z.string().default("./storage/uploads"),
+  MAX_UPLOAD_MB: z.coerce.number().default(10),
+  EMAIL_MODE: z.enum(["console", "smtp"]).default("console"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: bool.default("false"),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  EMAIL_FROM: z.string().default("Raah.AI <no-reply@raah.ai>"),
+  FRONTEND_URL: z.string().url().default("http://localhost:5173"),
+  // When true (never in production) auth endpoints echo verification / reset codes so the flow can be tested without email.
+  EXPOSE_DEV_TOKENS: bool.default("false"),
+  RATE_LIMIT_AUTH_MAX: z.coerce.number().default(20),
+  RATE_LIMIT_GENERAL_MAX: z.coerce.number().default(300),
+  RATE_LIMIT_AI_MAX: z.coerce.number().default(20),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error("Invalid environment configuration:\n", parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+export const env = parsed.data;
+if (env.NODE_ENV === "production" && env.EXPOSE_DEV_TOKENS) {
+  console.error("EXPOSE_DEV_TOKENS must not be enabled in production");
+  process.exit(1);
+}
+if (env.EMAIL_MODE === "smtp" && (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS)) {
+  console.error("EMAIL_MODE=smtp requires SMTP_HOST, SMTP_USER and SMTP_PASS");
+  process.exit(1);
+}
+if (env.NODE_ENV === "production" && env.EMAIL_MODE !== "smtp") {
+  console.error("Production requires EMAIL_MODE=smtp so account verification and reset mail can be delivered");
+  process.exit(1);
+}
+export const corsOrigins = env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);

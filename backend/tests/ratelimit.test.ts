@@ -89,3 +89,52 @@ describe("H-3 trusted proxy hops and X-Forwarded-For", () => {
     expect(nginx).not.toMatch(/proxy_add_x_forwarded_for/);
   });
 });
+
+describe("H-2 limiter scoping on /auth/*", () => {
+  const post = (app: any, path: string, bodyObj: object = {}, extra: Record<string, string> = {}) => request(app).post(`/api/v1/auth${path}`).set(extra).send(bodyObj);
+
+  it("session housekeeping (/me, /refresh, /logout) is not subject to the strict auth budget", async () => {
+    const app = await freshApp({ RATE_LIMIT_AUTH_MAX: "3", RATE_LIMIT_GENERAL_MAX: "100000" });
+    for (let i = 0; i < 30; i++) expect((await request(app).get("/api/v1/auth/me")).status).toBe(401); // never 429
+    for (let i = 0; i < 30; i++) expect((await post(app, "/refresh")).status).toBe(401);
+    for (let i = 0; i < 30; i++) expect((await post(app, "/logout")).status).toBe(200);
+  });
+
+  it.each([
+    ["/register", { name: "Zed", email: "zed@x.com", password: "Passw0rd-test", acceptTerms: true }],
+    ["/forgot", { email: "nobody@x.com" }],
+    ["/reset", { token: "a.b", password: "Passw0rd-test2" }],
+  ])("%s uses the strict limiter", async (path, payload) => {
+    const app = await freshApp({ RATE_LIMIT_AUTH_MAX: "3", RATE_LIMIT_GENERAL_MAX: "100000" });
+    const codes: number[] = [];
+    for (let i = 0; i < 5; i++) codes.push((await post(app, path, { ...payload, ...(path === "/register" ? { email: `z${i}@x.com` } : {}) })).status);
+    expect(codes.slice(3)).toEqual([429, 429]);
+    expect(codes.slice(0, 3).every((c) => c !== 429)).toBe(true);
+  });
+
+  it("verify-email and resend-verification use the strict limiter", async () => {
+    await makeUser("STUDENT", "v@x.com");
+    const app = await freshApp({ RATE_LIMIT_AUTH_MAX: "3", RATE_LIMIT_GENERAL_MAX: "100000", LOGIN_MAX_FAILURES: "100" });
+    const login = await post(app, "/login", { email: "v@x.com", password: PASSWORD });
+    const h = { Authorization: `Bearer ${login.body.data.accessToken}` };
+    const codes: number[] = [];
+    for (let i = 0; i < 5; i++) codes.push((await post(app, "/resend-verification", {}, h)).status);
+    expect(codes.slice(3)).toEqual([429, 429]);
+    const codes2: number[] = [];
+    for (let i = 0; i < 5; i++) codes2.push((await post(app, "/verify-email", { code: "000000" }, h)).status);
+    expect(codes2.slice(3)).toEqual([429, 429]);
+  });
+
+  it("login is keyed by IP + email: a class behind one IP can all sign in, but one account cannot be hammered from it", async () => {
+    await makeUser("STUDENT", "c1@x.com"); await makeUser("STUDENT", "c2@x.com"); await makeUser("STUDENT", "c3@x.com");
+    const app = await freshApp({ RATE_LIMIT_AUTH_MAX: "2", RATE_LIMIT_GENERAL_MAX: "100000", LOGIN_MAX_FAILURES: "100" });
+    for (const e of ["c1@x.com", "c2@x.com", "c3@x.com"]) expect((await post(app, "/login", { email: e, password: PASSWORD })).status).toBe(200);
+    // c1 has already used 1 of its 2 slots above (the successful sign-in counts too).
+    expect((await post(app, "/login", { email: "c1@x.com", password: "wrong-pass-1" })).status).toBe(401);
+    expect((await post(app, "/login", { email: "c1@x.com", password: "wrong-pass-1" })).status).toBe(429);
+    // Email casing/whitespace cannot be used to mint a fresh budget.
+    expect((await post(app, "/login", { email: "  C1@X.com ", password: "wrong-pass-1" })).status).toBe(429);
+    // ...while a different account from the same IP is unaffected.
+    expect((await post(app, "/login", { email: "c2@x.com", password: PASSWORD })).status).toBe(200);
+  });
+});

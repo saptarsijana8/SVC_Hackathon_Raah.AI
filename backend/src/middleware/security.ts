@@ -9,7 +9,17 @@ const limitHandler = (_req: Request, _res: Response, next: NextFunction) =>
   next(new AppError(429, "RATE_LIMITED", "Too many requests. Please slow down and try again shortly."));
 
 export const generalLimiter = rateLimit({ windowMs: 60_000, limit: env.RATE_LIMIT_GENERAL_MAX, standardHeaders: true, legacyHeaders: false, handler: limitHandler });
+/** Strict budget for credential-handling routes only (register, forgot, reset, verify-email, resend-verification). Keyed by IP. */
 export const authLimiter = rateLimit({ windowMs: 15 * 60_000, limit: env.RATE_LIMIT_AUTH_MAX, standardHeaders: true, legacyHeaders: false, handler: limitHandler });
+/**
+ * Login budget keyed by IP plus normalised email: a class behind one school NAT can all sign in
+ * (different emails), while repeated guesses against one account from one address are still capped.
+ * Per-account guessing from many addresses is bounded separately by the failed-login lock (loginGuard).
+ */
+export const loginLimiter = rateLimit({
+  windowMs: 15 * 60_000, limit: env.RATE_LIMIT_AUTH_MAX, standardHeaders: true, legacyHeaders: false, handler: limitHandler,
+  keyGenerator: (req) => `${req.ip}|${typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase().slice(0, 254) : ""}`,
+});
 export const aiLimiter = rateLimit({ windowMs: 60_000, limit: env.RATE_LIMIT_AI_MAX, standardHeaders: true, legacyHeaders: false, handler: limitHandler });
 
 /**

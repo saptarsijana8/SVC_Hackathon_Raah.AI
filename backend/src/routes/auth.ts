@@ -3,7 +3,7 @@ import argon2 from "argon2";
 import { prisma } from "../db.js";
 import { env } from "../config/env.js";
 import { authenticate } from "../middleware/auth.js";
-import { authLimiter } from "../middleware/security.js";
+import { authLimiter, loginLimiter } from "../middleware/security.js";
 import { body } from "../middleware/validate.js";
 import { REFRESH_COOKIE, clearSessionCookies, issueRefresh, setSessionCookies, signAccess } from "../services/tokens.js";
 import { sendMail } from "../services/mailer.js";
@@ -14,7 +14,8 @@ import { audit } from "../utils/audit.js";
 import { forgotSchema, loginSchema, registerSchema, resetSchema, verifyEmailSchema } from "../validators/index.js";
 
 export const authRouter = Router();
-authRouter.use(authLimiter);
+// Rate limits are applied per route: the strict limiters guard credential routes only, so session
+// housekeeping (/me, /refresh, /logout) uses just the general limiter and a shared school IP is not locked out.
 
 const publicUser = (u: { id: string; email: string; name: string; role: string; emailVerifiedAt: Date | null }) => ({
   id: u.id, email: u.email, name: u.name, role: u.role, emailVerified: Boolean(u.emailVerifiedAt),
@@ -37,7 +38,7 @@ async function createVerification(userId: string, email: string) {
   return code;
 }
 
-authRouter.post("/register", wrap(async (req, res) => {
+authRouter.post("/register", authLimiter, wrap(async (req, res) => {
   const data = body(req, registerSchema);
   if (await prisma.user.findUnique({ where: { email: data.email } })) throw conflict("An account with this email already exists");
   const user = await prisma.user.create({
@@ -48,7 +49,7 @@ authRouter.post("/register", wrap(async (req, res) => {
   ok(res, { user: publicUser(user), accessToken, ...(env.EXPOSE_DEV_TOKENS ? { devVerificationCode: code } : {}) }, 201);
 }));
 
-authRouter.post("/login", wrap(async (req, res) => {
+authRouter.post("/login", loginLimiter, wrap(async (req, res) => {
   const { email, password } = body(req, loginSchema);
   await assertLoginAllowed(email);
   const user = await prisma.user.findUnique({ where: { email } });
@@ -92,7 +93,7 @@ authRouter.get("/me", authenticate, wrap(async (req, res) => {
   ok(res, { ...publicUser(user), onboardingDone: user.studentProfile?.onboardingDone ?? null });
 }));
 
-authRouter.post("/verify-email", authenticate, wrap(async (req, res) => {
+authRouter.post("/verify-email", authLimiter, authenticate, wrap(async (req, res) => {
   const { code } = body(req, verifyEmailSchema);
   const row = await prisma.oneTimeToken.findFirst({ where: { userId: req.user!.id, type: "EMAIL_VERIFY", usedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
   if (!row || row.attempts >= 5) throw new AppError(400, "CODE_INVALID", "That code is invalid or has expired. Request a new one.");
@@ -107,12 +108,12 @@ authRouter.post("/verify-email", authenticate, wrap(async (req, res) => {
   ok(res, { emailVerified: true });
 }));
 
-authRouter.post("/resend-verification", authenticate, wrap(async (req, res) => {
+authRouter.post("/resend-verification", authLimiter, authenticate, wrap(async (req, res) => {
   const code = await createVerification(req.user!.id, req.user!.email);
   ok(res, { sent: true, ...(env.EXPOSE_DEV_TOKENS ? { devVerificationCode: code } : {}) });
 }));
 
-authRouter.post("/forgot", wrap(async (req, res) => {
+authRouter.post("/forgot", authLimiter, wrap(async (req, res) => {
   const { email } = body(req, forgotSchema);
   const user = await prisma.user.findUnique({ where: { email } });
   let devToken: string | undefined;
@@ -127,7 +128,7 @@ authRouter.post("/forgot", wrap(async (req, res) => {
   ok(res, { message: "If an account exists for that email, a reset link has been sent.", ...(env.EXPOSE_DEV_TOKENS && devToken ? { devResetToken: devToken } : {}) });
 }));
 
-authRouter.post("/reset", wrap(async (req, res) => {
+authRouter.post("/reset", authLimiter, wrap(async (req, res) => {
   const { token, password } = body(req, resetSchema);
   const [id, secret] = token.split(".");
   const row = id && secret ? await prisma.oneTimeToken.findUnique({ where: { id } }) : null;

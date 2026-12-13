@@ -49,6 +49,14 @@ if (env.NODE_ENV === "production" && env.EXPOSE_DEV_TOKENS) {
   console.error("EXPOSE_DEV_TOKENS must not be enabled in production");
   process.exit(1);
 }
+if (env.NODE_ENV === "production" && !env.COOKIE_SECURE) {
+  console.error("Production requires COOKIE_SECURE=true (serve the site over HTTPS; session cookies must not travel in clear text)");
+  process.exit(1);
+}
+if (env.COOKIE_SAMESITE === "none" && !env.COOKIE_SECURE) {
+  console.error("COOKIE_SAMESITE=none requires COOKIE_SECURE=true");
+  process.exit(1);
+}
 if (env.EMAIL_MODE === "smtp" && (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS)) {
   console.error("EMAIL_MODE=smtp requires SMTP_HOST, SMTP_USER and SMTP_PASS");
   process.exit(1);

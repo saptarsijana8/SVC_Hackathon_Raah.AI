@@ -40,7 +40,8 @@ services:
       AI_SERVICE_URL: http://ai-service:8000
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Production refuses to start unless this is true: put a TLS terminator in front of the frontend container.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       UPLOAD_DIR: /data/uploads
       EMAIL_MODE: ${EMAIL_MODE:-console}

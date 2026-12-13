@@ -19,7 +19,7 @@ Prerequisites: Node.js 22+, PostgreSQL 14+, Python 3.11+.
 2. Configure `AI_INTERNAL_TOKEN` to the same random value in `backend/.env` and `ai-service/.env`.
 3. In `ai-service`, create a virtual environment, install `requirements.txt`, then run `uvicorn app.main:app --port 8000`.
 4. In `backend`, run `npm ci`, `npm run db:migrate`, and `npm run dev`.
-5. In `frontend`, run `pnpm install --frozen-lockfile` and `pnpm dev`. Vite proxies `/api` to localhost:4000.
+5. In `frontend`, run `npm ci` and `npm run dev`. Vite proxies `/api` to localhost:4000.
 
 For local development, the backend defaults to `EMAIL_MODE=console`; one-time email contents are printed only to the backend development console. To test verification without a provider, set `EXPOSE_DEV_TOKENS=true` in development only.
 

@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  LoginFailure: 'LoginFailure',
   RefreshToken: 'RefreshToken',
   OneTimeToken: 'OneTimeToken',
   StudentProfile: 'StudentProfile',
@@ -106,6 +107,15 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const LoginFailureScalarFieldEnum = {
+  id: 'id',
+  emailKey: 'emailKey',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginFailureScalarFieldEnum = (typeof LoginFailureScalarFieldEnum)[keyof typeof LoginFailureScalarFieldEnum]
 
 
 export const RefreshTokenScalarFieldEnum = {

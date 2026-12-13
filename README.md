@@ -31,7 +31,7 @@ Copy `.env.example` to `.env`, set a strong `POSTGRES_PASSWORD`, `JWT_ACCESS_SEC
 docker compose up --build
 ```
 
-The UI is at http://localhost:8080 and the API health endpoint is at http://localhost:4000/api/v1/health. The backend applies the committed Prisma migrations before serving traffic. PostgreSQL, AI and API health checks gate dependent services. The image does not insert demonstration data or create credentials.
+The UI is at http://localhost:8080 and the API health endpoint is at http://localhost:8080/api/v1/health (the API itself is not published on a host port). The backend applies the committed Prisma migrations before serving traffic. PostgreSQL, AI and API health checks gate dependent services. The image does not insert demonstration data or create credentials.
 
 ## First administrator
 

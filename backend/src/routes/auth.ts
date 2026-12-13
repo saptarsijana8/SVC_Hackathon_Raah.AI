@@ -7,6 +7,7 @@ import { authLimiter } from "../middleware/security.js";
 import { body } from "../middleware/validate.js";
 import { REFRESH_COOKIE, clearSessionCookies, issueRefresh, setSessionCookies, signAccess } from "../services/tokens.js";
 import { sendMail } from "../services/mailer.js";
+import { assertLoginAllowed, clearLoginFailures, recordLoginFailure } from "../services/loginGuard.js";
 import { AppError, conflict, ok, unauthorized, wrap } from "../utils/errors.js";
 import { randomToken, sha256, sixDigitCode } from "../utils/crypto.js";
 import { audit } from "../utils/audit.js";
@@ -49,9 +50,14 @@ authRouter.post("/register", wrap(async (req, res) => {
 
 authRouter.post("/login", wrap(async (req, res) => {
   const { email, password } = body(req, loginSchema);
+  await assertLoginAllowed(email);
   const user = await prisma.user.findUnique({ where: { email } });
   const valid = await argon2.verify(user?.passwordHash ?? DUMMY_HASH, password).catch(() => false);
-  if (!user || !valid || user.deletedAt) throw unauthorized("Incorrect email or password");
+  if (!user || !valid || user.deletedAt) {
+    await recordLoginFailure(email);
+    throw unauthorized("Incorrect email or password");
+  }
+  await clearLoginFailures(email);
   if (user.status !== "ACTIVE") throw new AppError(403, "ACCOUNT_DISABLED", "This account has been paused. Please contact your administrator.");
   const accessToken = await startSession(res, user);
   ok(res, { user: publicUser(user), accessToken });

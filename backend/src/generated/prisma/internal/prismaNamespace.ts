@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  LoginFailure: 'LoginFailure',
   RefreshToken: 'RefreshToken',
   OneTimeToken: 'OneTimeToken',
   StudentProfile: 'StudentProfile',
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "refreshToken" | "oneTimeToken" | "studentProfile" | "teacherProfile" | "teacherStudentAssignment" | "assessment" | "attendance" | "teacherFeedback" | "admissionReference" | "shortlistedCollege" | "chatConversation" | "chatMessage" | "resume" | "resumeAnalysis" | "careerPreference" | "careerRecommendation" | "learningPath" | "learningModule" | "interviewSession" | "interviewQuestion" | "aiFeedback" | "auditLog"
+    modelProps: "user" | "loginFailure" | "refreshToken" | "oneTimeToken" | "studentProfile" | "teacherProfile" | "teacherStudentAssignment" | "assessment" | "attendance" | "teacherFeedback" | "admissionReference" | "shortlistedCollege" | "chatConversation" | "chatMessage" | "resume" | "resumeAnalysis" | "careerPreference" | "careerRecommendation" | "learningPath" | "learningModule" | "interviewSession" | "interviewQuestion" | "aiFeedback" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -510,6 +511,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginFailure: {
+      payload: Prisma.$LoginFailurePayload<ExtArgs>
+      fields: Prisma.LoginFailureFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginFailureFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginFailureFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>
+        }
+        findFirst: {
+          args: Prisma.LoginFailureFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginFailureFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>
+        }
+        findMany: {
+          args: Prisma.LoginFailureFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>[]
+        }
+        create: {
+          args: Prisma.LoginFailureCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>
+        }
+        createMany: {
+          args: Prisma.LoginFailureCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginFailureCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>[]
+        }
+        delete: {
+          args: Prisma.LoginFailureDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>
+        }
+        update: {
+          args: Prisma.LoginFailureUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginFailureDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginFailureUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginFailureUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginFailureUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginFailurePayload>
+        }
+        aggregate: {
+          args: Prisma.LoginFailureAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginFailure>
+        }
+        groupBy: {
+          args: Prisma.LoginFailureGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginFailureGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginFailureCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginFailureCountAggregateOutputType> | number
         }
       }
     }
@@ -2196,6 +2271,15 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const LoginFailureScalarFieldEnum = {
+  id: 'id',
+  emailKey: 'emailKey',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginFailureScalarFieldEnum = (typeof LoginFailureScalarFieldEnum)[keyof typeof LoginFailureScalarFieldEnum]
+
+
 export const RefreshTokenScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2913,6 +2997,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  loginFailure?: Prisma.LoginFailureOmit
   refreshToken?: Prisma.RefreshTokenOmit
   oneTimeToken?: Prisma.OneTimeTokenOmit
   studentProfile?: Prisma.StudentProfileOmit

@@ -87,6 +87,16 @@ model User {
   @@index([role, status])
 }
 
+/// One row per failed login attempt, keyed by a hash of the normalised email so that
+/// unknown addresses are counted exactly like real ones (no account enumeration).
+model LoginFailure {
+  id        String   @id @default(uuid())
+  emailKey  String
+  createdAt DateTime @default(now())
+
+  @@index([emailKey, createdAt])
+}
+
 model RefreshToken {
   id        String    @id @default(uuid())
   userId    String

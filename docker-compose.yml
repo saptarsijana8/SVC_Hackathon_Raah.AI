@@ -41,6 +41,7 @@ services:
       AI_INTERNAL_TOKEN: ${AI_INTERNAL_TOKEN}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       UPLOAD_DIR: /data/uploads
       EMAIL_MODE: ${EMAIL_MODE:-console}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -51,7 +52,9 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-Raah.AI <no-reply@your-domain.example>}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
     volumes: [uploads:/data/uploads]
-    ports: ["4000:4000"]
+    # No host port: only the frontend (nginx) container can reach the API, so a client can never
+    # supply its own X-Forwarded-For to Express. TRUST_PROXY_HOPS must equal the real proxy depth.
+    expose: ["4000"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s

@@ -31,6 +31,12 @@ const schema = z.object({
   RATE_LIMIT_AUTH_MAX: z.coerce.number().default(20),
   RATE_LIMIT_GENERAL_MAX: z.coerce.number().default(300),
   RATE_LIMIT_AI_MAX: z.coerce.number().default(20),
+  // Number of reverse-proxy hops in front of the API whose X-Forwarded-For entry is trusted.
+  // Unset means 1 in production (the bundled nginx) and 0 elsewhere. Never raise it above the real hop count.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
+  // Per-account lock: after this many failures inside the window, further sign-ins for that email are refused.
+  LOGIN_MAX_FAILURES: z.coerce.number().int().min(1).default(8),
+  LOGIN_FAILURE_WINDOW_MIN: z.coerce.number().int().min(1).default(15),
 });
 
 const parsed = schema.safeParse(process.env);

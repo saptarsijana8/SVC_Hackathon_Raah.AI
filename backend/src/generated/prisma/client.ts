@@ -47,6 +47,12 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
+ * Model LoginFailure
+ * One row per failed login attempt, keyed by a hash of the normalised email so that
+ * unknown addresses are counted exactly like real ones (no account enumeration).
+ */
+export type LoginFailure = Prisma.LoginFailureModel
+/**
  * Model RefreshToken
  * 
  */

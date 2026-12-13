@@ -20,9 +20,9 @@ def admission_chat(body: AdmissionChatIn):
 
 
 @router.post("/v1/resume/analyze")
-async def resume_analyze(file: UploadFile = File(...), target_role: str | None = Form(default=None), job_description: str | None = Form(default=None)):
+def resume_analyze(file: UploadFile = File(...), target_role: str | None = Form(default=None), job_description: str | None = Form(default=None)):
     limit = get_settings().max_resume_mb * 1024 * 1024
-    data = await file.read(limit + 1)
+    data = file.file.read(limit + 1)  # sync endpoint runs in the thread pool, so blocking parse/LLM calls do not stall the event loop
     if len(data) > limit:
         raise HTTPException(status_code=422, detail=f"File is larger than {get_settings().max_resume_mb} MB")
     try:

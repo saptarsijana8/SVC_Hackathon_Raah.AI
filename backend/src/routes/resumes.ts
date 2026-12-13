@@ -11,6 +11,7 @@ import { ai } from "../services/aiClient.js";
 import { storage } from "../services/storage.js";
 import { AppError, notFound, ok, wrap } from "../utils/errors.js";
 import { log } from "../utils/logger.js";
+import { audit } from "../utils/audit.js";
 import { sha256 } from "../utils/crypto.js";
 import { resumeAnalyzeSchema } from "../validators/index.js";
 
@@ -50,6 +51,10 @@ const sanitiseName = (n: string) => n.replace(/[^\w.\- ()]/g, "_").slice(0, 120)
 async function ownedResume(req: import("express").Request) {
   const r = await prisma.resume.findFirst({ where: { id: req.params.id, deletedAt: null, ...(req.user!.role === "ADMIN" ? {} : { userId: req.user!.id }) } });
   if (!r) throw notFound("Resume not found"); // same response for "not yours" and "doesn't exist"
+  // M-5: an admin opening someone else's resume leaves an audit record.
+  if (req.user!.role === "ADMIN" && r.userId !== req.user!.id) {
+    await audit(req, req.user!.id, "admin.read_resume", "resume", r.id, { path: req.path });
+  }
   return r;
 }
 

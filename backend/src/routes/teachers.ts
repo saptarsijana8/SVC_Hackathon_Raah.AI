@@ -23,28 +23,35 @@ async function assertAssigned(userId: string, studentProfileId: string) {
   return teacherId;
 }
 
-async function rosterRow(s: { id: string; section: string | null; stream: string | null; user: { id: string; name: string; email: string } }) {
-  const [assessments, attendance] = await Promise.all([
-    prisma.assessment.findMany({ where: { studentId: s.id }, select: { subject: true, marks: true, maxMarks: true, takenOn: true } }),
-    prisma.attendance.findMany({ where: { studentId: s.id }, select: { date: true, status: true } }),
-  ]);
-  const subs = summariseSubjects(assessments);
-  const avg = subs.length ? Math.round((subs.reduce((a, x) => a + x.average, 0) / subs.length) * 10) / 10 : null;
-  const att = attendanceSummary(attendance);
-  return { studentId: s.id, userId: s.user.id, name: s.user.name, email: s.user.email, section: s.section, stream: s.stream, average: avg, attendance: att.percent, attendanceDip: att.recentDip, signal: supportSignal(avg, att.percent, att.recentDip) };
+type RosterStudent = { id: string; section: string | null; stream: string | null; user: { id: string; name: string; email: string } };
+/** E-1: two queries for the whole class (grouped in memory) instead of two per student. */
+async function rosterRows(students: RosterStudent[]) {
+  const ids = students.map((s) => s.id);
+  const [assessments, attendance] = ids.length ? await Promise.all([
+    prisma.assessment.findMany({ where: { studentId: { in: ids } }, select: { studentId: true, subject: true, marks: true, maxMarks: true, takenOn: true } }),
+    prisma.attendance.findMany({ where: { studentId: { in: ids } }, select: { studentId: true, date: true, status: true } }),
+  ]) : [[], []];
+  const group = <T extends { studentId: string }>(rows: T[]) => { const m = new Map<string, T[]>(); for (const r of rows) { const l = m.get(r.studentId); if (l) l.push(r); else m.set(r.studentId, [r]); } return m; };
+  const byA = group(assessments), byT = group(attendance);
+  return students.map((s) => {
+    const subs = summariseSubjects(byA.get(s.id) ?? []);
+    const avg = subs.length ? Math.round((subs.reduce((a, x) => a + x.average, 0) / subs.length) * 10) / 10 : null;
+    const att = attendanceSummary(byT.get(s.id) ?? []);
+    return { studentId: s.id, userId: s.user.id, name: s.user.name, email: s.user.email, section: s.section, stream: s.stream, average: avg, attendance: att.percent, attendanceDip: att.recentDip, signal: supportSignal(avg, att.percent, att.recentDip) };
+  });
 }
 
 teachersRouter.get("/me/students", wrap(async (req, res) => {
   const teacherId = await teacherProfileId(req.user!.id);
   const links = await prisma.teacherStudentAssignment.findMany({ where: { teacherId }, include: { student: { include: { user: { select: { id: true, name: true, email: true } } } } } });
-  const students = await Promise.all(links.map((l) => rosterRow(l.student)));
+  const students = await rosterRows(links.map((l) => l.student));
   ok(res, { students });
 }));
 
 teachersRouter.get("/overview", wrap(async (req, res) => {
   const teacherId = await teacherProfileId(req.user!.id);
   const links = await prisma.teacherStudentAssignment.findMany({ where: { teacherId }, include: { student: { include: { user: { select: { id: true, name: true, email: true } } } } } });
-  const students = await Promise.all(links.map((l) => rosterRow(l.student)));
+  const students = await rosterRows(links.map((l) => l.student));
   const avg = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x !== null); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; };
   ok(res, {
     totals: { students: students.length, averageAttendance: avg(students.map((s) => s.attendance)), classAverage: avg(students.map((s) => s.average)), needSupport: students.filter((s) => s.signal === "Needs a check-in" || s.signal === "Worth reviewing").length },

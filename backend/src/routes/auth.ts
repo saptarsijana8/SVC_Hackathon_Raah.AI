@@ -11,6 +11,7 @@ import { assertLoginAllowed, clearLoginFailures, recordLoginFailure } from "../s
 import { AppError, conflict, ok, unauthorized, wrap } from "../utils/errors.js";
 import { randomToken, sha256, sixDigitCode } from "../utils/crypto.js";
 import { audit } from "../utils/audit.js";
+import { log } from "../utils/logger.js";
 import { forgotSchema, loginSchema, registerSchema, resetSchema, verifyEmailSchema } from "../validators/index.js";
 
 export const authRouter = Router();
@@ -34,7 +35,8 @@ async function createVerification(userId: string, email: string) {
   const code = sixDigitCode();
   await prisma.oneTimeToken.updateMany({ where: { userId, type: "EMAIL_VERIFY", usedAt: null }, data: { usedAt: new Date() } });
   await prisma.oneTimeToken.create({ data: { userId, type: "EMAIL_VERIFY", tokenHash: sha256(code), expiresAt: new Date(Date.now() + 15 * 60_000) } });
-  await sendMail(email, "Your Raah.AI verification code", `Your code is ${code}. It expires in 15 minutes.`);
+  // M-10: send after the DB write without failing the request; a resend endpoint exists if delivery fails.
+  void sendMail(email, "Your Raah.AI verification code", `Your code is ${code}. It expires in 15 minutes.`).catch((e) => log.error("verification mail failed", { userId, error: String(e) }));
   return code;
 }
 
@@ -137,7 +139,7 @@ authRouter.post("/forgot", authLimiter, wrap(async (req, res) => {
     ]);
     devToken = `${row.id}.${secret}`;
     const resetUrl = `${env.FRONTEND_URL.replace(/\/$/, "")}/#/reset?token=${encodeURIComponent(devToken)}`;
-    await sendMail(user.email, "Reset your Raah.AI password", `Use this secure link to choose a new password (valid 30 minutes):\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`);
+    void sendMail(user.email, "Reset your Raah.AI password", `Use this secure link to choose a new password (valid 30 minutes):\n\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`).catch((e) => log.error("reset mail failed", { userId: user.id, error: String(e) }));
   }
   // Same response whether or not the account exists, to avoid account enumeration.
   ok(res, { message: "If an account exists for that email, a reset link has been sent.", ...(env.EXPOSE_DEV_TOKENS && devToken ? { devResetToken: devToken } : {}) });

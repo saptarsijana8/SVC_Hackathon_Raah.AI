@@ -12,7 +12,7 @@
 - **Secrets**: only via environment variables; `.env.example` files contain no real values; `EXPOSE_DEV_TOKENS` is refused in production.
 
 ## Known gaps
-- Email delivery is a console stub (`services/mailer.ts`): verification/reset codes are not actually emailed until you plug in SMTP/SES. Email verification is not enforced for access.
-- Rate-limit behaviour is configured but not covered by an automated test.
+- Email uses SMTP when configured (`EMAIL_MODE`, `SMTP_*`); the console fallback is development only and production refuses it.
+- Admin reads of another user's resume are audited (`admin.read_resume`), but admins can still read them.
 - No malware scanning of uploads; no S3 storage implementation yet.
 - Run behind HTTPS and set `COOKIE_SECURE=true` and `trust proxy` appropriately in production.

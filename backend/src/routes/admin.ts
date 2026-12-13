@@ -128,13 +128,16 @@ adminRouter.get("/admission-references", wrap(async (_req, res) => {
 adminRouter.post("/admission-references/import", wrap(async (req, res) => {
   const { rows } = body(req, referenceImportSchema);
   let created = 0, updated = 0;
-  for (const r of rows) {
-    const key = { collegeName_course_exam: { collegeName: r.collegeName, course: r.course, exam: r.exam } };
-    const data = { ...r, retrievedOn: r.retrievedOn ? new Date(r.retrievedOn) : null };
-    const exists = await prisma.admissionReference.findUnique({ where: key });
-    await prisma.admissionReference.upsert({ where: key, update: data, create: data });
-    exists ? updated++ : created++;
-  }
+  // L-5: all-or-nothing, so a failing row cannot leave a half-imported table.
+  await prisma.$transaction(async (tx) => {
+    for (const r of rows) {
+      const key = { collegeName_course_exam: { collegeName: r.collegeName, course: r.course, exam: r.exam } };
+      const data = { ...r, retrievedOn: r.retrievedOn ? new Date(r.retrievedOn) : null };
+      const exists = await tx.admissionReference.findUnique({ where: key });
+      await tx.admissionReference.upsert({ where: key, update: data, create: data });
+      exists ? updated++ : created++;
+    }
+  }, { timeout: 60_000 });
   await audit(req, req.user!.id, "admin.import_references", "admission_reference", undefined, { created, updated });
   ok(res, { created, updated });
 }));

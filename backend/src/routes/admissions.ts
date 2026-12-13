@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../db.js";
 import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
+import { aiQuota } from "../middleware/quota.js";
 import { body, query } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
 import { notFound, ok, wrap } from "../utils/errors.js";
@@ -33,7 +34,7 @@ admissionsRouter.get("/references", wrap(async (req, res) => {
   ok(res, rows.map(refDto));
 }));
 
-admissionsRouter.post("/recommend", aiLimiter, wrap(async (req, res) => {
+admissionsRouter.post("/recommend", aiLimiter, aiQuota, wrap(async (req, res) => {
   const input = body(req, admissionRecommendSchema);
   const profile = await prisma.studentProfile.findUniqueOrThrow({ where: { userId: req.user!.id } });
   const course = input.course ?? profile.preferredCourse ?? undefined;
@@ -66,7 +67,7 @@ admissionsRouter.post("/shortlist/:referenceId", wrap(async (req, res) => {
 
 const STOP = new Set(["the", "and", "for", "with", "what", "which", "are", "how", "can", "show", "colleges", "college", "under", "from", "that", "this", "need", "about", "tell", "compare", "documents", "lakh"]);
 
-admissionsRouter.post("/chat", aiLimiter, wrap(async (req, res) => {
+admissionsRouter.post("/chat", aiLimiter, aiQuota, wrap(async (req, res) => {
   const { conversationId, message } = body(req, chatSchema);
   const uid = req.user!.id;
   let convo = conversationId ? await prisma.chatConversation.findFirst({ where: { id: conversationId, userId: uid } }) : null;

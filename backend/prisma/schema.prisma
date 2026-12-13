@@ -83,8 +83,20 @@ model User {
   shortlists     ShortlistedCollege[]
   aiFeedback     AiFeedback[]
   auditLogs      AuditLog[]
+  aiUsage        AiUsage[]
 
   @@index([role, status])
+}
+
+/// Per-user, per-UTC-day count of LLM-backed requests (M-2). Incremented atomically by the quota middleware.
+model AiUsage {
+  userId String
+  day    String // YYYY-MM-DD, UTC
+  count  Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
 }
 
 /// One row per failed login attempt, keyed by a hash of the normalised email so that

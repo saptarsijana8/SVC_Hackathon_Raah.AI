@@ -235,6 +235,7 @@ export type UserWhereInput = {
   shortlists?: Prisma.ShortlistedCollegeListRelationFilter
   aiFeedback?: Prisma.AiFeedbackListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  aiUsage?: Prisma.AiUsageListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -261,6 +262,7 @@ export type UserOrderByWithRelationInput = {
   shortlists?: Prisma.ShortlistedCollegeOrderByRelationAggregateInput
   aiFeedback?: Prisma.AiFeedbackOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  aiUsage?: Prisma.AiUsageOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -290,6 +292,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   shortlists?: Prisma.ShortlistedCollegeListRelationFilter
   aiFeedback?: Prisma.AiFeedbackListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  aiUsage?: Prisma.AiUsageListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -348,6 +351,7 @@ export type UserCreateInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -374,6 +378,7 @@ export type UserUncheckedCreateInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -400,6 +405,7 @@ export type UserUpdateInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -426,6 +432,7 @@ export type UserUncheckedUpdateInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -534,6 +541,20 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type UserCreateNestedOneWithoutAiUsageInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiUsageInput, Prisma.UserUncheckedCreateWithoutAiUsageInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiUsageInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAiUsageNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiUsageInput, Prisma.UserUncheckedCreateWithoutAiUsageInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiUsageInput
+  upsert?: Prisma.UserUpsertWithoutAiUsageInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiUsageInput, Prisma.UserUpdateWithoutAiUsageInput>, Prisma.UserUncheckedUpdateWithoutAiUsageInput>
 }
 
 export type UserCreateNestedOneWithoutRefreshTokensInput = {
@@ -720,6 +741,126 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateWithoutAiUsageInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  role?: $Enums.Role
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  teacherProfile?: Prisma.TeacherProfileCreateNestedOneWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  oneTimeTokens?: Prisma.OneTimeTokenCreateNestedManyWithoutUserInput
+  resumes?: Prisma.ResumeCreateNestedManyWithoutUserInput
+  careerPreference?: Prisma.CareerPreferenceCreateNestedOneWithoutUserInput
+  careerRecommendations?: Prisma.CareerRecommendationCreateNestedManyWithoutUserInput
+  learningPaths?: Prisma.LearningPathCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
+  shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
+  aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutAiUsageInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name: string
+  role?: $Enums.Role
+  status?: $Enums.UserStatus
+  emailVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  teacherProfile?: Prisma.TeacherProfileUncheckedCreateNestedOneWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  oneTimeTokens?: Prisma.OneTimeTokenUncheckedCreateNestedManyWithoutUserInput
+  resumes?: Prisma.ResumeUncheckedCreateNestedManyWithoutUserInput
+  careerPreference?: Prisma.CareerPreferenceUncheckedCreateNestedOneWithoutUserInput
+  careerRecommendations?: Prisma.CareerRecommendationUncheckedCreateNestedManyWithoutUserInput
+  learningPaths?: Prisma.LearningPathUncheckedCreateNestedManyWithoutUserInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedCreateNestedManyWithoutUserInput
+  conversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
+  shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
+  aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutAiUsageInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiUsageInput, Prisma.UserUncheckedCreateWithoutAiUsageInput>
+}
+
+export type UserUpsertWithoutAiUsageInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAiUsageInput, Prisma.UserUncheckedUpdateWithoutAiUsageInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiUsageInput, Prisma.UserUncheckedCreateWithoutAiUsageInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAiUsageInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAiUsageInput, Prisma.UserUncheckedUpdateWithoutAiUsageInput>
+}
+
+export type UserUpdateWithoutAiUsageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  teacherProfile?: Prisma.TeacherProfileUpdateOneWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  oneTimeTokens?: Prisma.OneTimeTokenUpdateManyWithoutUserNestedInput
+  resumes?: Prisma.ResumeUpdateManyWithoutUserNestedInput
+  careerPreference?: Prisma.CareerPreferenceUpdateOneWithoutUserNestedInput
+  careerRecommendations?: Prisma.CareerRecommendationUpdateManyWithoutUserNestedInput
+  learningPaths?: Prisma.LearningPathUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
+  shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
+  aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAiUsageInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  teacherProfile?: Prisma.TeacherProfileUncheckedUpdateOneWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  oneTimeTokens?: Prisma.OneTimeTokenUncheckedUpdateManyWithoutUserNestedInput
+  resumes?: Prisma.ResumeUncheckedUpdateManyWithoutUserNestedInput
+  careerPreference?: Prisma.CareerPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  careerRecommendations?: Prisma.CareerRecommendationUncheckedUpdateManyWithoutUserNestedInput
+  learningPaths?: Prisma.LearningPathUncheckedUpdateManyWithoutUserNestedInput
+  interviewSessions?: Prisma.InterviewSessionUncheckedUpdateManyWithoutUserNestedInput
+  conversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
+  shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
+  aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
 export type UserCreateWithoutRefreshTokensInput = {
   id?: string
   email: string
@@ -743,6 +884,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -768,6 +910,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -809,6 +952,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -834,6 +978,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOneTimeTokensInput = {
@@ -859,6 +1004,7 @@ export type UserCreateWithoutOneTimeTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOneTimeTokensInput = {
@@ -884,6 +1030,7 @@ export type UserUncheckedCreateWithoutOneTimeTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOneTimeTokensInput = {
@@ -925,6 +1072,7 @@ export type UserUpdateWithoutOneTimeTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOneTimeTokensInput = {
@@ -950,6 +1098,7 @@ export type UserUncheckedUpdateWithoutOneTimeTokensInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStudentProfileInput = {
@@ -975,6 +1124,7 @@ export type UserCreateWithoutStudentProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStudentProfileInput = {
@@ -1000,6 +1150,7 @@ export type UserUncheckedCreateWithoutStudentProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStudentProfileInput = {
@@ -1041,6 +1192,7 @@ export type UserUpdateWithoutStudentProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudentProfileInput = {
@@ -1066,6 +1218,7 @@ export type UserUncheckedUpdateWithoutStudentProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTeacherProfileInput = {
@@ -1091,6 +1244,7 @@ export type UserCreateWithoutTeacherProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTeacherProfileInput = {
@@ -1116,6 +1270,7 @@ export type UserUncheckedCreateWithoutTeacherProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTeacherProfileInput = {
@@ -1157,6 +1312,7 @@ export type UserUpdateWithoutTeacherProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeacherProfileInput = {
@@ -1182,6 +1338,7 @@ export type UserUncheckedUpdateWithoutTeacherProfileInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutShortlistsInput = {
@@ -1207,6 +1364,7 @@ export type UserCreateWithoutShortlistsInput = {
   conversations?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutShortlistsInput = {
@@ -1232,6 +1390,7 @@ export type UserUncheckedCreateWithoutShortlistsInput = {
   conversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShortlistsInput = {
@@ -1273,6 +1432,7 @@ export type UserUpdateWithoutShortlistsInput = {
   conversations?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShortlistsInput = {
@@ -1298,6 +1458,7 @@ export type UserUncheckedUpdateWithoutShortlistsInput = {
   conversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -1323,6 +1484,7 @@ export type UserCreateWithoutConversationsInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -1348,6 +1510,7 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -1389,6 +1552,7 @@ export type UserUpdateWithoutConversationsInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -1414,6 +1578,7 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutResumesInput = {
@@ -1439,6 +1604,7 @@ export type UserCreateWithoutResumesInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutResumesInput = {
@@ -1464,6 +1630,7 @@ export type UserUncheckedCreateWithoutResumesInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutResumesInput = {
@@ -1505,6 +1672,7 @@ export type UserUpdateWithoutResumesInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResumesInput = {
@@ -1530,6 +1698,7 @@ export type UserUncheckedUpdateWithoutResumesInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCareerPreferenceInput = {
@@ -1555,6 +1724,7 @@ export type UserCreateWithoutCareerPreferenceInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCareerPreferenceInput = {
@@ -1580,6 +1750,7 @@ export type UserUncheckedCreateWithoutCareerPreferenceInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCareerPreferenceInput = {
@@ -1621,6 +1792,7 @@ export type UserUpdateWithoutCareerPreferenceInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCareerPreferenceInput = {
@@ -1646,6 +1818,7 @@ export type UserUncheckedUpdateWithoutCareerPreferenceInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCareerRecommendationsInput = {
@@ -1671,6 +1844,7 @@ export type UserCreateWithoutCareerRecommendationsInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCareerRecommendationsInput = {
@@ -1696,6 +1870,7 @@ export type UserUncheckedCreateWithoutCareerRecommendationsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCareerRecommendationsInput = {
@@ -1737,6 +1912,7 @@ export type UserUpdateWithoutCareerRecommendationsInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCareerRecommendationsInput = {
@@ -1762,6 +1938,7 @@ export type UserUncheckedUpdateWithoutCareerRecommendationsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLearningPathsInput = {
@@ -1787,6 +1964,7 @@ export type UserCreateWithoutLearningPathsInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLearningPathsInput = {
@@ -1812,6 +1990,7 @@ export type UserUncheckedCreateWithoutLearningPathsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLearningPathsInput = {
@@ -1853,6 +2032,7 @@ export type UserUpdateWithoutLearningPathsInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLearningPathsInput = {
@@ -1878,6 +2058,7 @@ export type UserUncheckedUpdateWithoutLearningPathsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInterviewSessionsInput = {
@@ -1903,6 +2084,7 @@ export type UserCreateWithoutInterviewSessionsInput = {
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInterviewSessionsInput = {
@@ -1928,6 +2110,7 @@ export type UserUncheckedCreateWithoutInterviewSessionsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInterviewSessionsInput = {
@@ -1969,6 +2152,7 @@ export type UserUpdateWithoutInterviewSessionsInput = {
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInterviewSessionsInput = {
@@ -1994,6 +2178,7 @@ export type UserUncheckedUpdateWithoutInterviewSessionsInput = {
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiFeedbackInput = {
@@ -2019,6 +2204,7 @@ export type UserCreateWithoutAiFeedbackInput = {
   conversations?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiFeedbackInput = {
@@ -2044,6 +2230,7 @@ export type UserUncheckedCreateWithoutAiFeedbackInput = {
   conversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiFeedbackInput = {
@@ -2085,6 +2272,7 @@ export type UserUpdateWithoutAiFeedbackInput = {
   conversations?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiFeedbackInput = {
@@ -2110,6 +2298,7 @@ export type UserUncheckedUpdateWithoutAiFeedbackInput = {
   conversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -2135,6 +2324,7 @@ export type UserCreateWithoutAuditLogsInput = {
   conversations?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   shortlists?: Prisma.ShortlistedCollegeCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackCreateNestedManyWithoutUserInput
+  aiUsage?: Prisma.AiUsageCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -2160,6 +2350,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   conversations?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   shortlists?: Prisma.ShortlistedCollegeUncheckedCreateNestedManyWithoutUserInput
   aiFeedback?: Prisma.AiFeedbackUncheckedCreateNestedManyWithoutUserInput
+  aiUsage?: Prisma.AiUsageUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2201,6 +2392,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   conversations?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   shortlists?: Prisma.ShortlistedCollegeUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUpdateManyWithoutUserNestedInput
+  aiUsage?: Prisma.AiUsageUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2226,6 +2418,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   conversations?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   shortlists?: Prisma.ShortlistedCollegeUncheckedUpdateManyWithoutUserNestedInput
   aiFeedback?: Prisma.AiFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  aiUsage?: Prisma.AiUsageUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2244,6 +2437,7 @@ export type UserCountOutputType = {
   shortlists: number
   aiFeedback: number
   auditLogs: number
+  aiUsage: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2257,6 +2451,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   shortlists?: boolean | UserCountOutputTypeCountShortlistsArgs
   aiFeedback?: boolean | UserCountOutputTypeCountAiFeedbackArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+  aiUsage?: boolean | UserCountOutputTypeCountAiUsageArgs
 }
 
 /**
@@ -2339,6 +2534,13 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.AuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAiUsageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiUsageWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2364,6 +2566,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   shortlists?: boolean | Prisma.User$shortlistsArgs<ExtArgs>
   aiFeedback?: boolean | Prisma.User$aiFeedbackArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  aiUsage?: boolean | Prisma.User$aiUsageArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2421,6 +2624,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   shortlists?: boolean | Prisma.User$shortlistsArgs<ExtArgs>
   aiFeedback?: boolean | Prisma.User$aiFeedbackArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  aiUsage?: boolean | Prisma.User$aiUsageArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2442,6 +2646,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     shortlists: Prisma.$ShortlistedCollegePayload<ExtArgs>[]
     aiFeedback: Prisma.$AiFeedbackPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    aiUsage: Prisma.$AiUsagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2861,6 +3066,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   shortlists<T extends Prisma.User$shortlistsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$shortlistsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShortlistedCollegePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiFeedback<T extends Prisma.User$aiFeedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiFeedbackArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiUsage<T extends Prisma.User$aiUsageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiUsageArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3587,6 +3793,30 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.aiUsage
+ */
+export type User$aiUsageArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiUsage
+   */
+  select?: Prisma.AiUsageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiUsage
+   */
+  omit?: Prisma.AiUsageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiUsageInclude<ExtArgs> | null
+  where?: Prisma.AiUsageWhereInput
+  orderBy?: Prisma.AiUsageOrderByWithRelationInput | Prisma.AiUsageOrderByWithRelationInput[]
+  cursor?: Prisma.AiUsageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiUsageScalarFieldEnum | Prisma.AiUsageScalarFieldEnum[]
 }
 
 /**

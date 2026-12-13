@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
+import { aiQuota } from "../middleware/quota.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
 import { notFound, ok, wrap } from "../utils/errors.js";
@@ -23,7 +24,7 @@ const dto = (p: LearningPath & { modules: LearningModule[] }) => {
 
 learningRouter.get("/goals", wrap(async (_req, res) => ok(res, await ai.learningGoals())));
 
-learningRouter.post("/generate", aiLimiter, wrap(async (req, res) => {
+learningRouter.post("/generate", aiLimiter, aiQuota, wrap(async (req, res) => {
   const d = body(req, learningGenerateSchema);
   const profile = await prisma.studentProfile.findUniqueOrThrow({ where: { userId: req.user!.id } });
   const known = d.currentSkills ?? (profile.consentCrossModule ? profile.skills : []);

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
+import { aiQuota } from "../middleware/quota.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
 import { AppError, notFound, ok, wrap } from "../utils/errors.js";
@@ -19,7 +20,7 @@ async function ownedSession(userId: string, id: string) {
   return s;
 }
 
-interviewsRouter.post("/start", aiLimiter, wrap(async (req, res) => {
+interviewsRouter.post("/start", aiLimiter, aiQuota, wrap(async (req, res) => {
   const d = body(req, interviewStartSchema);
   const gen = await ai.interviewQuestions({ kind: d.kind, target_role: d.targetRole, difficulty: d.difficulty, count: d.questionCount });
   const session = await prisma.interviewSession.create({
@@ -31,7 +32,7 @@ interviewsRouter.post("/start", aiLimiter, wrap(async (req, res) => {
   ok(res, { id: session.id, kind: session.kind, targetRole: session.targetRole, difficulty: session.difficulty, total: session.questions.length, questionSource: gen.source, currentQuestion: publicQ(session.questions[0]) }, 201);
 }));
 
-interviewsRouter.post("/:id/answer", aiLimiter, wrap(async (req, res) => {
+interviewsRouter.post("/:id/answer", aiLimiter, aiQuota, wrap(async (req, res) => {
   const d = body(req, interviewAnswerSchema);
   const session = await ownedSession(req.user!.id, req.params.id);
   if (session.status === "COMPLETED") throw new AppError(409, "SESSION_COMPLETED", "This session is already completed");

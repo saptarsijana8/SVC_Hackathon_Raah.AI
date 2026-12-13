@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  AiUsage: 'AiUsage',
   LoginFailure: 'LoginFailure',
   RefreshToken: 'RefreshToken',
   OneTimeToken: 'OneTimeToken',
@@ -107,6 +108,15 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const AiUsageScalarFieldEnum = {
+  userId: 'userId',
+  day: 'day',
+  count: 'count'
+} as const
+
+export type AiUsageScalarFieldEnum = (typeof AiUsageScalarFieldEnum)[keyof typeof AiUsageScalarFieldEnum]
 
 
 export const LoginFailureScalarFieldEnum = {

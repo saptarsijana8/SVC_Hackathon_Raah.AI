@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
+import { aiQuota } from "../middleware/quota.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
 import { answersToProfile, careerAssessment } from "../data/careerAssessment.js";
@@ -22,7 +23,7 @@ careersRouter.put("/preferences", wrap(async (req, res) => {
   ok(res, await prisma.careerPreference.upsert({ where: { userId: req.user!.id }, update: d, create: { userId: req.user!.id, ...d } }));
 }));
 
-careersRouter.post("/recommend", aiLimiter, wrap(async (req, res) => {
+careersRouter.post("/recommend", aiLimiter, aiQuota, wrap(async (req, res) => {
   const { answers } = body(req, careerRecommendSchema);
   const uid = req.user!.id;
   const [profile, pref] = await Promise.all([prisma.studentProfile.findUniqueOrThrow({ where: { userId: uid } }), prisma.careerPreference.findUnique({ where: { userId: uid } })]);

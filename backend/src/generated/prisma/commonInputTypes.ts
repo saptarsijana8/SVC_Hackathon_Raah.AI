@@ -136,13 +136,6 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
-export type EnumOneTimeTokenTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel> | $Enums.OneTimeTokenType
-}
-
 export type IntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -152,16 +145,6 @@ export type IntFilter<$PrismaModel = never> = {
   gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
   gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
   not?: Prisma.NestedIntFilter<$PrismaModel> | number
-}
-
-export type EnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel> | $Enums.OneTimeTokenType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
 }
 
 export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -178,6 +161,23 @@ export type IntWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedIntFilter<$PrismaModel>
   _max?: Prisma.NestedIntFilter<$PrismaModel>
+}
+
+export type EnumOneTimeTokenTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel> | $Enums.OneTimeTokenType
+}
+
+export type EnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel> | $Enums.OneTimeTokenType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
 }
 
 export type StringNullableFilter<$PrismaModel = never> = {
@@ -631,23 +631,6 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
-export type NestedEnumOneTimeTokenTypeFilter<$PrismaModel = never> = {
-  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel> | $Enums.OneTimeTokenType
-}
-
-export type NestedEnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel> | $Enums.OneTimeTokenType
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
-}
-
 export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -673,6 +656,23 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type NestedEnumOneTimeTokenTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel> | $Enums.OneTimeTokenType
+}
+
+export type NestedEnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OneTimeTokenType | Prisma.EnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OneTimeTokenType[] | Prisma.ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOneTimeTokenTypeWithAggregatesFilter<$PrismaModel> | $Enums.OneTimeTokenType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOneTimeTokenTypeFilter<$PrismaModel>
 }
 
 export type NestedStringNullableFilter<$PrismaModel = never> = {

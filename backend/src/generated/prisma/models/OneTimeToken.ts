@@ -473,14 +473,6 @@ export type EnumOneTimeTokenTypeFieldUpdateOperationsInput = {
   set?: $Enums.OneTimeTokenType
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type OneTimeTokenCreateWithoutUserInput = {
   id?: string
   type: $Enums.OneTimeTokenType

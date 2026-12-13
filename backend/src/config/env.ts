@@ -34,6 +34,11 @@ const schema = z.object({
   // Number of reverse-proxy hops in front of the API whose X-Forwarded-For entry is trusted.
   // Unset means 1 in production (the bundled nginx) and 0 elsewhere. Never raise it above the real hop count.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).optional(),
+  // M-2 cost and storage controls (per user, per UTC day / in total).
+  AI_DAILY_QUOTA: z.coerce.number().int().min(1).default(60),
+  MAX_RESUMES_PER_USER: z.coerce.number().int().min(1).default(5),
+  // Log a warning (and flag it on the admin dashboard) when stored resumes exceed this many MB.
+  UPLOAD_ALERT_MB: z.coerce.number().min(1).default(2048),
   // Per-account lock: after this many failures inside the window, further sign-ins for that email are refused.
   LOGIN_MAX_FAILURES: z.coerce.number().int().min(1).default(8),
   LOGIN_FAILURE_WINDOW_MIN: z.coerce.number().int().min(1).default(15),

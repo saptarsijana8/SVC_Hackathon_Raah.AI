@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  AiUsage: 'AiUsage',
   LoginFailure: 'LoginFailure',
   RefreshToken: 'RefreshToken',
   OneTimeToken: 'OneTimeToken',
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "loginFailure" | "refreshToken" | "oneTimeToken" | "studentProfile" | "teacherProfile" | "teacherStudentAssignment" | "assessment" | "attendance" | "teacherFeedback" | "admissionReference" | "shortlistedCollege" | "chatConversation" | "chatMessage" | "resume" | "resumeAnalysis" | "careerPreference" | "careerRecommendation" | "learningPath" | "learningModule" | "interviewSession" | "interviewQuestion" | "aiFeedback" | "auditLog"
+    modelProps: "user" | "aiUsage" | "loginFailure" | "refreshToken" | "oneTimeToken" | "studentProfile" | "teacherProfile" | "teacherStudentAssignment" | "assessment" | "attendance" | "teacherFeedback" | "admissionReference" | "shortlistedCollege" | "chatConversation" | "chatMessage" | "resume" | "resumeAnalysis" | "careerPreference" | "careerRecommendation" | "learningPath" | "learningModule" | "interviewSession" | "interviewQuestion" | "aiFeedback" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -511,6 +512,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiUsage: {
+      payload: Prisma.$AiUsagePayload<ExtArgs>
+      fields: Prisma.AiUsageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiUsageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiUsageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>
+        }
+        findFirst: {
+          args: Prisma.AiUsageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiUsageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>
+        }
+        findMany: {
+          args: Prisma.AiUsageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>[]
+        }
+        create: {
+          args: Prisma.AiUsageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>
+        }
+        createMany: {
+          args: Prisma.AiUsageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiUsageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>[]
+        }
+        delete: {
+          args: Prisma.AiUsageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>
+        }
+        update: {
+          args: Prisma.AiUsageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>
+        }
+        deleteMany: {
+          args: Prisma.AiUsageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiUsageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiUsageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>[]
+        }
+        upsert: {
+          args: Prisma.AiUsageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsagePayload>
+        }
+        aggregate: {
+          args: Prisma.AiUsageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiUsage>
+        }
+        groupBy: {
+          args: Prisma.AiUsageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiUsageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiUsageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiUsageCountAggregateOutputType> | number
         }
       }
     }
@@ -2271,6 +2346,15 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const AiUsageScalarFieldEnum = {
+  userId: 'userId',
+  day: 'day',
+  count: 'count'
+} as const
+
+export type AiUsageScalarFieldEnum = (typeof AiUsageScalarFieldEnum)[keyof typeof AiUsageScalarFieldEnum]
+
+
 export const LoginFailureScalarFieldEnum = {
   id: 'id',
   emailKey: 'emailKey',
@@ -2714,20 +2798,6 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
- * Reference to a field of type 'OneTimeTokenType'
- */
-export type EnumOneTimeTokenTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OneTimeTokenType'>
-    
-
-
-/**
- * Reference to a field of type 'OneTimeTokenType[]'
- */
-export type ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OneTimeTokenType[]'>
-    
-
-
-/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -2738,6 +2808,20 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'OneTimeTokenType'
+ */
+export type EnumOneTimeTokenTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OneTimeTokenType'>
+    
+
+
+/**
+ * Reference to a field of type 'OneTimeTokenType[]'
+ */
+export type ListEnumOneTimeTokenTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OneTimeTokenType[]'>
     
 
 
@@ -2997,6 +3081,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  aiUsage?: Prisma.AiUsageOmit
   loginFailure?: Prisma.LoginFailureOmit
   refreshToken?: Prisma.RefreshTokenOmit
   oneTimeToken?: Prisma.OneTimeTokenOmit

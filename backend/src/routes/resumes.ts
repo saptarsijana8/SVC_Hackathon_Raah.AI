@@ -5,10 +5,12 @@ import { prisma } from "../db.js";
 import { env } from "../config/env.js";
 import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
+import { aiQuota } from "../middleware/quota.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
 import { storage } from "../services/storage.js";
 import { AppError, notFound, ok, wrap } from "../utils/errors.js";
+import { log } from "../utils/logger.js";
 import { sha256 } from "../utils/crypto.js";
 import { resumeAnalyzeSchema } from "../validators/index.js";
 
@@ -31,6 +33,18 @@ const upload = multer({
   },
 });
 
+/** M-2 disk alert: stored resume bytes are tracked in the database, so this is one cheap aggregate. */
+export async function storageUsage() {
+  const sum = await prisma.resume.aggregate({ where: { deletedAt: null }, _sum: { sizeBytes: true } });
+  const bytes = sum._sum.sizeBytes ?? 0;
+  const alertBytes = env.UPLOAD_ALERT_MB * 1024 * 1024;
+  return { bytes, alertBytes, alert: bytes > alertBytes };
+}
+async function warnIfStorageHigh() {
+  const u = await storageUsage();
+  if (u.alert) log.warn("resume storage above alert threshold", { bytes: u.bytes, alertBytes: u.alertBytes });
+}
+
 const sanitiseName = (n: string) => n.replace(/[^\w.\- ()]/g, "_").slice(0, 120);
 
 async function ownedResume(req: import("express").Request) {
@@ -39,7 +53,15 @@ async function ownedResume(req: import("express").Request) {
   return r;
 }
 
-resumesRouter.post("/upload", requireRole("STUDENT"), upload.single("file"), wrap(async (req, res) => {
+const resumeLimitError = () => new AppError(409, "RESUME_LIMIT", `You can keep up to ${env.MAX_RESUMES_PER_USER} resumes. Delete one to upload another.`, { limit: env.MAX_RESUMES_PER_USER });
+const liveResumes = (db: Pick<typeof prisma, "resume">, userId: string) => db.resume.count({ where: { userId, deletedAt: null } });
+
+// The cap is checked before multer buffers the body (cheap rejection, no 10 MB in memory) and again, under a
+// per-user advisory lock, when the row is created so parallel uploads cannot slip past it.
+resumesRouter.post("/upload", requireRole("STUDENT"), wrap(async (req, _res, next) => {
+  if ((await liveResumes(prisma, req.user!.id)) >= env.MAX_RESUMES_PER_USER) throw resumeLimitError();
+  next();
+}), upload.single("file"), wrap(async (req, res) => {
   const file = req.file;
   if (!file) throw new AppError(400, "NO_FILE", "Choose a PDF or DOCX file to upload");
   const ext = file.originalname.toLowerCase().endsWith(".pdf") ? "pdf" : "docx";
@@ -48,11 +70,22 @@ resumesRouter.post("/upload", requireRole("STUDENT"), upload.single("file"), wra
   if (file.size < 200) throw new AppError(400, "EMPTY_FILE", "This file looks empty");
   const storedName = `${crypto.randomUUID()}.${ext}`;
   await storage.save(storedName, file.buffer);
-  const resume = await prisma.resume.create({ data: { userId: req.user!.id, originalName: sanitiseName(file.originalname), storedName, mimeType: file.mimetype, sizeBytes: file.size, sha256: sha256(file.buffer) } });
+  let resume;
+  try {
+    resume = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${req.user!.id}))`;
+      if ((await liveResumes(tx, req.user!.id)) >= env.MAX_RESUMES_PER_USER) throw resumeLimitError();
+      return tx.resume.create({ data: { userId: req.user!.id, originalName: sanitiseName(file.originalname), storedName, mimeType: file.mimetype, sizeBytes: file.size, sha256: sha256(file.buffer) } });
+    });
+  } catch (e) {
+    await storage.remove(storedName).catch(() => {}); // never leave an orphan file behind
+    throw e;
+  }
+  await warnIfStorageHigh();
   ok(res, { id: resume.id, originalName: resume.originalName, sizeBytes: resume.sizeBytes, createdAt: resume.createdAt }, 201);
 }));
 
-resumesRouter.post("/:id/analyze", requireRole("STUDENT"), aiLimiter, wrap(async (req, res) => {
+resumesRouter.post("/:id/analyze", requireRole("STUDENT"), aiLimiter, aiQuota, wrap(async (req, res) => {
   const resume = await ownedResume(req);
   const { targetRole, jobDescription } = body(req, resumeAnalyzeSchema);
   const data = await storage.read(resume.storedName);

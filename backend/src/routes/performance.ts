@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
+import { aiQuota } from "../middleware/quota.js";
 import { ai } from "../services/aiClient.js";
 import { attendanceSummary, performancePayload, summariseSubjects } from "../services/academics.js";
 import { AppError, ok, wrap } from "../utils/errors.js";
@@ -20,11 +21,11 @@ performanceRouter.get("/overview", wrap(async (req, res) => {
   ok(res, { subjects: summariseSubjects(assessments), attendance: attendanceSummary(attendance), prediction });
 }));
 
-performanceRouter.post("/predict", aiLimiter, wrap(async (req, res) => {
+performanceRouter.post("/predict", aiLimiter, aiQuota, wrap(async (req, res) => {
   ok(res, await ai.performancePredict(await performancePayload(await studentId(req.user!.id))));
 }));
 
-performanceRouter.get("/recommendations", aiLimiter, wrap(async (req, res) => {
+performanceRouter.get("/recommendations", aiLimiter, aiQuota, wrap(async (req, res) => {
   const p = await ai.performancePredict(await performancePayload(await studentId(req.user!.id)));
   ok(res, { status: p.status, recommendations: p.recommendations ?? [], message: p.message ?? null });
 }));

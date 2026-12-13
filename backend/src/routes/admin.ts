@@ -2,6 +2,7 @@ import { Router } from "express";
 import argon2 from "argon2";
 import { z } from "zod";
 import { prisma } from "../db.js";
+import { storageUsage } from "./resumes.js";
 import { authenticate, requireRole } from "../middleware/auth.js";
 import { body, query } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
@@ -40,6 +41,7 @@ adminRouter.get("/dashboard", wrap(async (_req, res) => {
     usage: { resumesUploaded: resumes, interviewSessions: interviews, learningPaths: paths },
     knowledge: { totalReferences: refsTotal, verifiedReferences: refsVerified },
     feedback: { total: fbTotal, helpfulRate: fbTotal ? Math.round((fbHelpful / fbTotal) * 1000) / 10 : null },
+    storage: await storageUsage(),
     aiService: aiStatus,
   });
 }));

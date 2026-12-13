@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import type { Request } from "express";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { body } from "../middleware/validate.js";
 import { storage } from "../services/storage.js";
 import { attendanceSummary, summariseSubjects } from "../services/academics.js";
@@ -10,6 +11,9 @@ import { deleteAccountSchema, studentProfileSchema } from "../validators/index.j
 
 export const studentsRouter = Router();
 studentsRouter.use(authenticate, requireRole("STUDENT"));
+// Everything except taking your data out or deleting your account needs a verified email (M-1).
+const ownDataRights = (req: Request) => (req.method === "GET" && req.path === "/me/export") || (req.method === "DELETE" && req.path === "/me");
+studentsRouter.use((req, res, next) => (ownDataRights(req) ? next() : requireVerifiedStudent(req, res, next)));
 
 const loadProfile = async (userId: string) => {
   const p = await prisma.studentProfile.findUnique({ where: { userId }, include: { user: { select: { name: true, email: true } } } });

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
@@ -9,7 +9,7 @@ import { learningAdjustSchema, learningGenerateSchema, learningProgressSchema } 
 import type { LearningModule, LearningPath } from "../generated/prisma/client.js";
 
 export const learningRouter = Router();
-learningRouter.use(authenticate, requireRole("STUDENT"));
+learningRouter.use(authenticate, requireRole("STUDENT"), requireVerifiedStudent);
 
 const dto = (p: LearningPath & { modules: LearningModule[] }) => {
   const done = p.modules.filter((m) => m.completed).length;

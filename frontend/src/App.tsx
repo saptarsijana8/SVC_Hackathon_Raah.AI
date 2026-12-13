@@ -642,6 +642,8 @@ function App() {
   useEffect(()=>{const handler=()=>setPath(window.location.hash.replace("#","").split("?")[0]||"/");window.addEventListener("hashchange",handler);return()=>window.removeEventListener("hashchange",handler)},[]);
   if(path==="/" || !path.startsWith("/")) return <LandingPage/>;
   if(["/register","/login","/verify","/forgot","/reset"].includes(path)) return <AuthPage mode={path.slice(1) as "register"|"login"|"verify"|"forgot"|"reset"}/>;
+  // M-1: the API refuses student features until the email is verified, so send unverified students to the code screen.
+  if(sessionReady && session?.role==="STUDENT" && !session.emailVerified && path!=="/404" && path!=="/403" && path!=="/offline") return <AuthPage mode="verify"/>;
   if(path==="/onboarding" && sessionReady && session?.role==="STUDENT") return <OnboardingPage/>;
   if(path==="/404"||path==="/403"||path==="/offline"||path==="/ai-unavailable") return <SystemPage type={path==="/ai-unavailable"?"ai":path.slice(1) as "404"|"403"|"offline"}/>;
   if(!sessionReady) return <main className="system-page"><Logo/><p>Loading your secure workspace…</p></main>;

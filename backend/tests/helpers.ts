@@ -11,8 +11,8 @@ export async function resetDb() {
   await prisma.$executeRawUnsafe(`TRUNCATE ${rows.map((r) => `"${r.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
 }
 
-export async function makeUser(role: "STUDENT" | "TEACHER" | "ADMIN", email: string, extra: { section?: string } = {}) {
-  const user = await prisma.user.create({ data: { email, name: `${role} ${email.split("@")[0]}`, role, passwordHash: await argon2.hash(PASSWORD, { type: argon2.argon2id, memoryCost: 4096, timeCost: 2 }), emailVerifiedAt: new Date() } });
+export async function makeUser(role: "STUDENT" | "TEACHER" | "ADMIN", email: string, extra: { section?: string; verified?: boolean } = {}) {
+  const user = await prisma.user.create({ data: { email, name: `${role} ${email.split("@")[0]}`, role, passwordHash: await argon2.hash(PASSWORD, { type: argon2.argon2id, memoryCost: 4096, timeCost: 2 }), emailVerifiedAt: extra.verified === false ? null : new Date() } });
   if (role === "STUDENT") await prisma.studentProfile.create({ data: { userId: user.id, section: extra.section } });
   if (role === "TEACHER") await prisma.teacherProfile.create({ data: { userId: user.id } });
   return user;

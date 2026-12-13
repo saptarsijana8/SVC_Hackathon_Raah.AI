@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
@@ -9,7 +9,7 @@ import { ok, wrap } from "../utils/errors.js";
 import { careerPrefSchema, careerRecommendSchema } from "../validators/index.js";
 
 export const careersRouter = Router();
-careersRouter.use(authenticate, requireRole("STUDENT"));
+careersRouter.use(authenticate, requireRole("STUDENT"), requireVerifiedStudent);
 
 careersRouter.get("/assessment", (_req, res) => ok(res, careerAssessment));
 

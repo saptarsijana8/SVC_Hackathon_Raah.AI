@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
@@ -9,7 +9,7 @@ import { interviewAnswerSchema, interviewStartSchema } from "../validators/index
 import type { InterviewQuestion } from "../generated/prisma/client.js";
 
 export const interviewsRouter = Router();
-interviewsRouter.use(authenticate, requireRole("STUDENT"));
+interviewsRouter.use(authenticate, requireRole("STUDENT"), requireVerifiedStudent);
 
 const publicQ = (q: InterviewQuestion) => ({ id: q.id, position: q.position, text: q.text, focus: q.focus });
 

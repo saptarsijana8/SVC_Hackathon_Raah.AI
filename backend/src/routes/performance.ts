@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
 import { ai } from "../services/aiClient.js";
 import { attendanceSummary, performancePayload, summariseSubjects } from "../services/academics.js";
 import { AppError, ok, wrap } from "../utils/errors.js";
 
 export const performanceRouter = Router();
-performanceRouter.use(authenticate, requireRole("STUDENT"));
+performanceRouter.use(authenticate, requireRole("STUDENT"), requireVerifiedStudent);
 
 const studentId = async (userId: string) => (await prisma.studentProfile.findUniqueOrThrow({ where: { userId } })).id;
 

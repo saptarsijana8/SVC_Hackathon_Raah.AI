@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import multer from "multer";
 import { prisma } from "../db.js";
 import { env } from "../config/env.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
 import { body } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
@@ -13,7 +13,7 @@ import { sha256 } from "../utils/crypto.js";
 import { resumeAnalyzeSchema } from "../validators/index.js";
 
 export const resumesRouter = Router();
-resumesRouter.use(authenticate);
+resumesRouter.use(authenticate, requireVerifiedStudent);
 
 const TYPES = {
   pdf: { mime: "application/pdf", magic: Buffer.from("%PDF-") },

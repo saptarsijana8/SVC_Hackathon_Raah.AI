@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db.js";
-import { authenticate, requireRole } from "../middleware/auth.js";
+import { authenticate, requireRole, requireVerifiedStudent } from "../middleware/auth.js";
 import { aiLimiter } from "../middleware/security.js";
 import { body, query } from "../middleware/validate.js";
 import { ai } from "../services/aiClient.js";
@@ -11,7 +11,7 @@ import { admissionRecommendSchema, chatSchema } from "../validators/index.js";
 import type { AdmissionReference } from "../generated/prisma/client.js";
 
 export const admissionsRouter = Router();
-admissionsRouter.use(authenticate, requireRole("STUDENT"));
+admissionsRouter.use(authenticate, requireRole("STUDENT"), requireVerifiedStudent);
 
 const refDto = (r: AdmissionReference) => ({
   id: r.id, collegeName: r.collegeName, city: r.city, state: r.state, course: r.course, exam: r.exam,

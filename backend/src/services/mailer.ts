@@ -2,7 +2,7 @@ import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
 import { log } from "../utils/logger.js";
 
-let transport: nodemailer.Transporter | undefined;
+let transport: ReturnType<typeof nodemailer.createTransport> | undefined;
 
 /** Sends one-time account mail through configured SMTP. Console mode is development-only fallback. */
 export async function sendMail(to: string, subject: string, body: string): Promise<void> {

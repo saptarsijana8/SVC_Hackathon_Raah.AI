@@ -8,7 +8,7 @@ export const registerSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email,
   password,
-  acceptTerms: z.literal(true, { errorMap: () => ({ message: "You must accept the Terms and Privacy Policy" }) }),
+  acceptTerms: z.literal(true, { error: "You must accept the Terms and Privacy Policy" }),
 });
 export const loginSchema = z.object({ email, password: z.string().min(1).max(128) });
 export const verifyEmailSchema = z.object({ code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code") });
@@ -117,7 +117,7 @@ export const careerPrefSchema = z.object({
   interests: tags.optional(), workStyle: z.string().trim().max(40).optional(), domains: tags.optional(),
 });
 export const careerRecommendSchema = z.object({
-  answers: z.record(z.array(z.string().max(60)).max(5)).optional(),
+  answers: z.record(z.string(), z.array(z.string().max(60)).max(5)).optional(),
 });
 
 export const learningGenerateSchema = z.object({

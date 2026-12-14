@@ -19,6 +19,8 @@ const schema = z.object({
   UPLOAD_DIR: z.string().default("./storage/uploads"),
   MAX_UPLOAD_MB: z.coerce.number().default(10),
   EMAIL_MODE: z.enum(["console", "smtp"]).default("console"),
+  // Defaults to true in production, false otherwise (demo mode without SMTP).
+  EMAIL_VERIFICATION_REQUIRED: bool.optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
   SMTP_SECURE: bool.default(false),
@@ -55,7 +57,10 @@ if (!parsed.success) {
   console.error("Invalid environment configuration:\n", parsed.error.flatten().fieldErrors);
   process.exit(1);
 }
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  EMAIL_VERIFICATION_REQUIRED: parsed.data.EMAIL_VERIFICATION_REQUIRED ?? parsed.data.NODE_ENV === "production",
+};
 if (env.NODE_ENV === "production" && env.EXPOSE_DEV_TOKENS) {
   console.error("EXPOSE_DEV_TOKENS must not be enabled in production");
   process.exit(1);

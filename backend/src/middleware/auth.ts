@@ -37,6 +37,9 @@ export const requireRole = (...roles: Role[]) => (req: Request, _res: Response, 
  * Mount after `authenticate`. /auth/me, /auth/verify-email, /auth/resend-verification and a student's own
  * data export / account deletion deliberately stay reachable while unverified.
  */
-export const requireVerifiedStudent = (_req: Request, _res: Response, next: NextFunction) => {
+export const requireVerifiedStudent = (req: Request, _res: Response, next: NextFunction) => {
+  if (env.EMAIL_VERIFICATION_REQUIRED && req.user?.role === "STUDENT" && !req.user.emailVerified) {
+    return next(new AppError(403, "EMAIL_NOT_VERIFIED", "Please verify your email address to use this feature."));
+  }
   next();
 };

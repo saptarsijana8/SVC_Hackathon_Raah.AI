@@ -12,7 +12,7 @@
 - **Secrets**: only via environment variables; `.env.example` files contain no real values; `EXPOSE_DEV_TOKENS` is refused in production.
 
 ## Known gaps
-- Email verification is currently disabled for the hackathon demo (users are auto-verified on registration and `requireVerifiedStudent` is a no-op because SMTP is not configured). Re-enable enforcement before production.
+- `EMAIL_VERIFICATION_REQUIRED` defaults to `true` when `NODE_ENV=production` and `false` otherwise (demo mode without SMTP). When `false`, students are auto-verified on registration and `requireVerifiedStudent` allows access; when `true`, unverified students receive `403 EMAIL_NOT_VERIFIED` until verified.
 - Email uses SMTP when configured (`EMAIL_MODE`, `SMTP_*`); the console fallback is development only and production refuses it.
 - Admin reads of another user's resume are audited (`admin.read_resume`), but admins can still read them.
 - No malware scanning of uploads; no S3 storage implementation yet.

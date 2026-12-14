@@ -12,6 +12,7 @@ import { AppError, conflict, ok, unauthorized, wrap } from "../utils/errors.js";
 import { randomToken, sha256, sixDigitCode } from "../utils/crypto.js";
 import { audit } from "../utils/audit.js";
 import { log } from "../utils/logger.js";
+import type { Role } from "../generated/prisma/client.js";
 import { forgotSchema, loginSchema, registerSchema, resetSchema, verifyEmailSchema } from "../validators/index.js";
 
 export const authRouter = Router();
@@ -25,7 +26,7 @@ const ARGON = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, paralleli
 // A pre-computed hash so that login timing doesn't reveal whether an email exists.
 const DUMMY_HASH = await argon2.hash("not-a-real-password", ARGON);
 
-async function startSession(res: import("express").Response, user: { id: string; role: any }, familyId?: string) {
+async function startSession(res: import("express").Response, user: { id: string; role: Role }, familyId?: string) {
   const refresh = await issueRefresh(user.id, familyId);
   // M-4: the access token travels only in an HttpOnly cookie; it is never returned in a JSON body.
   setSessionCookies(res, signAccess(user.id, user.role), refresh);
@@ -44,10 +45,18 @@ authRouter.post("/register", authLimiter, wrap(async (req, res) => {
   const data = body(req, registerSchema);
   if (await prisma.user.findUnique({ where: { email: data.email } })) throw conflict("An account with this email already exists");
   const user = await prisma.user.create({
-    data: { name: data.name, email: data.email, passwordHash: await argon2.hash(data.password, ARGON), role: "STUDENT", emailVerifiedAt: new Date(), studentProfile: { create: {} } },
+    data: {
+      name: data.name,
+      email: data.email,
+      passwordHash: await argon2.hash(data.password, ARGON),
+      role: "STUDENT",
+      ...(env.EMAIL_VERIFICATION_REQUIRED ? {} : { emailVerifiedAt: new Date() }),
+      studentProfile: { create: {} },
+    },
   });
+  const code = env.EMAIL_VERIFICATION_REQUIRED ? await createVerification(user.id, user.email) : undefined;
   await startSession(res, user);
-  ok(res, { user: publicUser(user) }, 201);
+  ok(res, { user: publicUser(user), ...(env.EXPOSE_DEV_TOKENS && code ? { devVerificationCode: code } : {}) }, 201);
 }));
 
 authRouter.post("/login", loginLimiter, wrap(async (req, res) => {

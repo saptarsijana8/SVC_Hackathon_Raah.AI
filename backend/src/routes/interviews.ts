@@ -20,12 +20,16 @@ async function ownedSession(userId: string, id: string) {
   return s;
 }
 
+interface GeneratedQuestion { text: string; focus?: string | null; key_concepts?: string[] }
+interface EvaluationResult { score?: number; criteria?: { name: string; score: number }[]; [k: string]: unknown }
+interface InterviewSummary { focusNext?: string | null }
+
 interviewsRouter.post("/start", aiLimiter, aiQuota, wrap(async (req, res) => {
   const d = body(req, interviewStartSchema);
   const gen = await ai.interviewQuestions({ kind: d.kind, target_role: d.targetRole, difficulty: d.difficulty, count: d.questionCount });
   const session = await prisma.interviewSession.create({
     data: { userId: req.user!.id, kind: d.kind, targetRole: d.targetRole, difficulty: d.difficulty,
-      questions: { create: gen.questions.map((q: any, i: number) => ({ position: i + 1, text: q.text, focus: q.focus ?? null, keyConcepts: q.key_concepts ?? [] })) } },
+      questions: { create: (gen.questions as GeneratedQuestion[]).map((q, i) => ({ position: i + 1, text: q.text, focus: q.focus ?? null, keyConcepts: q.key_concepts ?? [] })) } },
     include: { questions: { orderBy: { position: "asc" } } },
   });
   // Questions are revealed one at a time; key concepts (the evaluation basis) are never sent to the browser.
@@ -39,12 +43,13 @@ interviewsRouter.post("/:id/answer", aiLimiter, aiQuota, wrap(async (req, res) =
   const q = session.questions.find((x) => x.id === d.questionId);
   if (!q) throw notFound("Question not found in this session");
   if (q.answeredAt || q.skipped) throw new AppError(409, "ALREADY_ANSWERED", "This question has already been answered");
-  let evaluation: any = null;
+  let evaluation: EvaluationResult | null = null;
   if (d.skip) {
     await prisma.interviewQuestion.update({ where: { id: q.id }, data: { skipped: true, answeredAt: new Date() } });
   } else {
-    evaluation = await ai.interviewEvaluate({ kind: session.kind, target_role: session.targetRole, difficulty: session.difficulty, question: q.text, focus: q.focus, key_concepts: q.keyConcepts ?? [], answer: d.answer });
-    await prisma.interviewQuestion.update({ where: { id: q.id }, data: { answer: d.answer, evaluation, score: evaluation.score, answeredAt: new Date() } });
+    const ev = await ai.interviewEvaluate({ kind: session.kind, target_role: session.targetRole, difficulty: session.difficulty, question: q.text, focus: q.focus, key_concepts: q.keyConcepts ?? [], answer: d.answer });
+    evaluation = ev;
+    await prisma.interviewQuestion.update({ where: { id: q.id }, data: { answer: d.answer, evaluation: ev as import("../generated/prisma/client.js").Prisma.InputJsonValue, score: ev.score, answeredAt: new Date() } });
   }
   const next = session.questions.find((x) => x.position > q.position);
   ok(res, { evaluation, nextQuestion: next ? publicQ(next) : null, progress: { answered: q.position, total: session.questions.length } });
@@ -58,7 +63,7 @@ interviewsRouter.post("/:id/complete", wrap(async (req, res) => {
   const overall = Math.round(answered.reduce((s, q) => s + (q.score ?? 0), 0) / answered.length);
   // Average each rubric criterion across answered questions (same criteria the AI service used).
   const sums = new Map<string, number[]>();
-  for (const q of answered) for (const c of ((q.evaluation as any).criteria ?? []) as { name: string; score: number }[]) sums.set(c.name, [...(sums.get(c.name) ?? []), c.score]);
+  for (const q of answered) for (const c of ((q.evaluation as EvaluationResult | null)?.criteria ?? [])) sums.set(c.name, [...(sums.get(c.name) ?? []), c.score]);
   const criteria = [...sums.entries()].map(([name, v]) => ({ name, score: Math.round(v.reduce((a, b) => a + b, 0) / v.length) }));
   const weakest = [...criteria].sort((a, b) => a.score - b.score)[0];
   const strongest = [...criteria].sort((a, b) => b.score - a.score)[0];
@@ -79,7 +84,7 @@ interviewsRouter.post("/:id/complete", wrap(async (req, res) => {
 interviewsRouter.get("/history", wrap(async (req, res) => {
   const rows = await prisma.interviewSession.findMany({ where: { userId: req.user!.id }, orderBy: { startedAt: "desc" }, take: 50, include: { _count: { select: { questions: true } } } });
   const scores = rows.filter((r) => r.overallScore !== null).reverse().map((r) => ({ date: r.startedAt, score: r.overallScore }));
-  ok(res, { sessions: rows.map((r) => ({ id: r.id, kind: r.kind, targetRole: r.targetRole, difficulty: r.difficulty, status: r.status, overallScore: r.overallScore, focusNext: (r.summary as any)?.focusNext ?? null, questions: r._count.questions, startedAt: r.startedAt })), trend: scores });
+  ok(res, { sessions: rows.map((r) => ({ id: r.id, kind: r.kind, targetRole: r.targetRole, difficulty: r.difficulty, status: r.status, overallScore: r.overallScore, focusNext: (r.summary as InterviewSummary | null)?.focusNext ?? null, questions: r._count.questions, startedAt: r.startedAt })), trend: scores });
 }));
 
 interviewsRouter.get("/:id", wrap(async (req, res) => {

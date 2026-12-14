@@ -126,7 +126,7 @@ teachersRouter.post("/assessments/import", wrap(async (req, res) => {
   const roster = await prisma.teacherStudentAssignment.findMany({ where: { teacherId }, include: { student: { include: { user: { select: { email: true } } } } } });
   const byEmail = new Map(roster.map((r) => [r.student.user.email, r.student.id]));
   const errors: { row: number; message: string }[] = [];
-  const valid: { studentId: string; subject: string; title: string; type: any; marks: number; maxMarks: number; takenOn: Date }[] = [];
+  const valid: { studentId: string; subject: string; title: string; type: import("../generated/prisma/client.js").AssessmentType; marks: number; maxMarks: number; takenOn: Date }[] = [];
   rows.forEach((r, i) => {
     const studentId = byEmail.get(r.studentEmail);
     const takenOn = new Date(r.takenOn);

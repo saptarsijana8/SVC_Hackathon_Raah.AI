@@ -55,11 +55,45 @@ export const auth = {
   reset: (token: string, password: string) => api.post("/auth/reset", { token, password }),
 };
 
+export interface StudentDashboard {
+  greetingName: string;
+  profileCompleteness: number;
+  actions: { key: string; title: string; text: string; target: string }[];
+  learning: { title: string; percent: number; completed: number; total: number; next: { title: string; level: string; estimatedHours: number } | null } | null;
+  latestResume: { overallScore: number | null; targetRole: string | null; createdAt: string } | null;
+  shortlist: { id: string; collegeName: string; city: string | null; state: string | null; course: string }[];
+  lastInterview: { kind: string; overallScore: number | null } | null;
+}
+
+export interface StudentProfile {
+  name?: string;
+  stage?: string | null;
+  stream?: string | null;
+  board?: string | null;
+  city?: string | null;
+  state?: string | null;
+  skills?: string[];
+  interests?: string[];
+  goals?: string[];
+  consentCrossModule?: boolean;
+  consentPersonalise?: boolean;
+  consentEmailUpdates?: boolean;
+  user?: { email: string };
+  [key: string]: unknown;
+}
+
+export interface StudentAcademics {
+  subjects: { subject: string; average: number; change: number | null }[];
+  attendance: { percent: number | null; total: number; days: { date: string; status: string }[] };
+  assessments: { id: string; subject: string; title: string; marks: number; maxMarks: number; takenOn: string }[];
+  feedback: { id: string; body: string; teacherName: string; createdAt: string }[];
+}
+
 export const studentApi = {
-  dashboard: () => api.get<any>("/students/dashboard"),
-  profile: () => api.get<any>("/students/me"),
-  saveProfile: (data: Record<string, unknown>) => api.put<any>("/students/me", data),
-  academics: () => api.get<any>("/students/academics"),
-  exportData: () => api.get<any>("/students/me/export"),
+  dashboard: () => api.get<StudentDashboard>("/students/dashboard"),
+  profile: () => api.get<StudentProfile>("/students/me"),
+  saveProfile: (data: Record<string, unknown>) => api.put<StudentProfile>("/students/me", data),
+  academics: () => api.get<StudentAcademics>("/students/academics"),
+  exportData: () => api.get<Record<string, unknown>>("/students/me/export"),
   deleteAccount: (password: string) => api.del<{ deleted: boolean }>("/students/me", { confirm: "DELETE", password }),
 };

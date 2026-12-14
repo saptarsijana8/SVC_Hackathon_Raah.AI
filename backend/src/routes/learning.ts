@@ -29,12 +29,14 @@ learningRouter.post("/generate", aiLimiter, aiQuota, wrap(async (req, res) => {
   const profile = await prisma.studentProfile.findUniqueOrThrow({ where: { userId: req.user!.id } });
   const known = d.currentSkills ?? (profile.consentCrossModule ? profile.skills : []);
   const plan = await ai.learningGenerate({ career_goal: d.careerGoal, current_skills: known, weekly_hours: d.weeklyHours, experience_level: profile.experienceLevel });
-  const totalHours = plan.modules.reduce((s: number, m: any) => s + m.estimated_hours, 0);
+  interface GeneratedModule { title: string; level: string; estimated_hours: number; prerequisite?: string | null; objectives: string[]; exercises: string[]; project?: string | null; resources: import("../generated/prisma/client.js").Prisma.InputJsonValue }
+  const modules = plan.modules as GeneratedModule[];
+  const totalHours = modules.reduce((s, m) => s + m.estimated_hours, 0);
   const targetDate = d.targetDate ?? new Date(Date.now() + Math.ceil(totalHours / d.weeklyHours) * 7 * 86_400_000);
   const path = await prisma.learningPath.create({
     data: {
       userId: req.user!.id, title: plan.title, careerGoal: plan.career_goal, summary: plan.summary, weeklyHours: d.weeklyHours, targetDate,
-      modules: { create: plan.modules.map((m: any, i: number) => ({ position: i + 1, title: m.title, level: m.level, estimatedHours: m.estimated_hours, prerequisite: m.prerequisite ?? null, objectives: m.objectives, exercises: m.exercises, project: m.project ?? null, resources: m.resources })) },
+      modules: { create: modules.map((m, i) => ({ position: i + 1, title: m.title, level: m.level, estimatedHours: m.estimated_hours, prerequisite: m.prerequisite ?? null, objectives: m.objectives, exercises: m.exercises, project: m.project ?? null, resources: m.resources })) },
     },
     include: { modules: true },
   });

@@ -47,7 +47,7 @@ admissionsRouter.post("/recommend", aiLimiter, aiQuota, wrap(async (req, res) =>
     references: refs.map((r) => ({ id: r.id, college_name: r.collegeName, city: r.city, state: r.state, course: r.course, exam: r.exam, closing_percentile: r.closingPercentile, closing_year: r.closingYear, annual_fee_inr: r.annualFeeInr, min_pcm_percent: r.minPcmPercent, source_name: r.sourceName, source_url: r.sourceUrl, retrieved_on: r.retrievedOn?.toISOString().slice(0, 10) ?? null, verified: r.verified })),
   });
   const saved = new Set((await prisma.shortlistedCollege.findMany({ where: { userId: req.user!.id }, select: { referenceId: true } })).map((s) => s.referenceId));
-  ok(res, { ...result, matches: result.matches.map((m: any) => ({ ...m, shortlisted: saved.has(m.reference_id) })) });
+  ok(res, { ...result, matches: result.matches.map((m: { reference_id: string; [k: string]: unknown }) => ({ ...m, shortlisted: saved.has(m.reference_id) })) });
 }));
 
 admissionsRouter.get("/shortlist", wrap(async (req, res) => {

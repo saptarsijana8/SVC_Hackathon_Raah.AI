@@ -17,6 +17,11 @@ jobs:
       - name: Frontend npm audit (production deps)
         working-directory: frontend
         run: npm ci --ignore-scripts && npm audit --omit=dev
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: AI service pip-audit
+        working-directory: ai-service
+        run: pip install pip-audit && pip-audit -r requirements.txt
 
   backend:
     name: Backend typecheck & tests
@@ -55,6 +60,12 @@ jobs:
       - name: Typecheck
         working-directory: backend
         run: npm run typecheck
+      - name: Lint
+        working-directory: backend
+        run: npm run lint
+      - name: Install AI service Python dependencies
+        working-directory: ai-service
+        run: pip install -r requirements.txt
       - name: Run tests
         working-directory: backend
         run: npm test
@@ -86,6 +97,9 @@ jobs:
       - name: Typecheck
         working-directory: frontend
         run: npm run typecheck
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
       - name: Build
         working-directory: frontend
         run: npm run build

@@ -135,7 +135,8 @@ adminRouter.post("/admission-references/import", wrap(async (req, res) => {
       const data = { ...r, retrievedOn: r.retrievedOn ? new Date(r.retrievedOn) : null };
       const exists = await tx.admissionReference.findUnique({ where: key });
       await tx.admissionReference.upsert({ where: key, update: data, create: data });
-      exists ? updated++ : created++;
+      if (exists) updated++;
+      else created++;
     }
   }, { timeout: 60_000 });
   await audit(req, req.user!.id, "admin.import_references", "admission_reference", undefined, { created, updated });

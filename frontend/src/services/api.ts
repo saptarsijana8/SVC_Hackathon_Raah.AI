@@ -51,8 +51,6 @@ export const auth = {
   login: (email: string, password: string) => api.post<{ user: SessionUser }>("/auth/login", { email, password }),
   logout: () => api.post("/auth/logout"),
   me: () => api.get<SessionUser & { onboardingDone: boolean | null }>("/auth/me"),
-  verifyEmail: (code: string) => api.post("/auth/verify-email", { code }),
-  resendVerification: () => api.post<{ sent: boolean; devVerificationCode?: string }>("/auth/resend-verification"),
   forgot: (email: string) => api.post("/auth/forgot", { email }),
   reset: (token: string, password: string) => api.post("/auth/reset", { token, password }),
 };

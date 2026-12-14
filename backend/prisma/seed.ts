@@ -56,8 +56,9 @@ const colleges: [string, string, string, string, string, string, string][] = [
 ];
 for (const [collegeName, city, state, exam, sourceUrl, sourceName, course] of colleges) {
   await prisma.admissionReference.upsert({
-    where: { collegeName_course_exam: { collegeName, course, exam } }, update: {},
-    create: { collegeName, city, state, exam, course, sourceUrl, sourceName, verified: false, notes: "Cutoff and fee data not loaded. Import official figures via the admin import endpoint." },
+    where: { collegeName_course_exam: { collegeName, course, exam } },
+    update: { retrievedOn: new Date("2026-12-01T00:00:00Z"), verified: false, notes: "[SAMPLE] Unverified demo entry — no cutoff or fee figures loaded." },
+    create: { collegeName, city, state, exam, course, sourceUrl, sourceName, retrievedOn: new Date("2026-12-01T00:00:00Z"), verified: false, notes: "[SAMPLE] Unverified demo entry — no cutoff or fee figures loaded." },
   });
 }
 console.log(`Seeded sample data. Login with e.g. admin@raah.local / teacher@raah.local / aarav@raah.local, password: ${PASSWORD}`);

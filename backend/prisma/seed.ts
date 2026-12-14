@@ -47,18 +47,23 @@ for (const s of students) {
 }
 
 const colleges: [string, string, string, string, string, string, string][] = [
-  ["Pune Institute of Computer Technology", "Pune", "Maharashtra", "MHT-CET", "https://pict.edu/", "PICT official website", "B.Tech Computer Engineering"],
-  ["VJTI Mumbai", "Mumbai", "Maharashtra", "MHT-CET", "https://vjti.ac.in/", "VJTI official website", "B.Tech Computer Engineering"],
-  ["College of Engineering Pune", "Pune", "Maharashtra", "MHT-CET", "https://www.coep.org.in/", "COEP official website", "B.Tech Computer Engineering"],
-  ["R V College of Engineering", "Bengaluru", "Karnataka", "KCET", "https://rvce.edu.in/", "RVCE official website", "B.E. Computer Science and Engineering"],
-  ["National Institute of Technology Karnataka, Surathkal", "Mangaluru", "Karnataka", "JEE Main", "https://www.nitk.ac.in/", "NITK official website", "B.Tech Computer Science and Engineering"],
-  ["National Institute of Technology Tiruchirappalli", "Tiruchirappalli", "Tamil Nadu", "JEE Main", "https://www.nitt.edu/", "NIT Trichy official website", "B.Tech Computer Science and Engineering"],
+  ["Pune Institute of Computer Technology (sample)", "Pune", "Maharashtra", "MHT-CET", "https://pict.edu/", "PICT official website (sample)", "B.Tech Computer Engineering"],
+  ["VJTI Mumbai (sample)", "Mumbai", "Maharashtra", "MHT-CET", "https://vjti.ac.in/", "VJTI official website (sample)", "B.Tech Computer Engineering"],
+  ["College of Engineering Pune (sample)", "Pune", "Maharashtra", "MHT-CET", "https://www.coep.org.in/", "COEP official website (sample)", "B.Tech Computer Engineering"],
+  ["Visvesvaraya National Institute of Technology, Nagpur (sample)", "Nagpur", "Maharashtra", "JEE Main", "https://vnit.ac.in/", "VNIT Nagpur official website (sample)", "B.Tech Computer Science and Engineering"],
+  ["R V College of Engineering (sample)", "Bengaluru", "Karnataka", "KCET", "https://rvce.edu.in/", "RVCE official website (sample)", "B.E. Computer Science and Engineering"],
+  ["National Institute of Technology Karnataka, Surathkal (sample)", "Mangaluru", "Karnataka", "JEE Main", "https://www.nitk.ac.in/", "NITK official website (sample)", "B.Tech Computer Science and Engineering"],
+  ["National Institute of Technology Tiruchirappalli (sample)", "Tiruchirappalli", "Tamil Nadu", "JEE Main", "https://www.nitt.edu/", "NIT Trichy official website (sample)", "B.Tech Computer Science and Engineering"],
+  ["Delhi Technological University (sample)", "New Delhi", "Delhi", "JEE Main", "https://dtu.ac.in/", "DTU official website (sample)", "B.Tech Computer Science and Engineering"],
 ];
+const SAMPLE_RETRIEVED_ON = new Date("2026-12-01T00:00:00Z");
+const SAMPLE_NOTE = "[SAMPLE] Unverified demo entry — no cutoff or fee figures loaded. Import official figures via the admin import endpoint.";
+
 for (const [collegeName, city, state, exam, sourceUrl, sourceName, course] of colleges) {
   await prisma.admissionReference.upsert({
     where: { collegeName_course_exam: { collegeName, course, exam } },
-    update: { retrievedOn: new Date("2026-12-01T00:00:00Z"), verified: false, notes: "[SAMPLE] Unverified demo entry — no cutoff or fee figures loaded." },
-    create: { collegeName, city, state, exam, course, sourceUrl, sourceName, retrievedOn: new Date("2026-12-01T00:00:00Z"), verified: false, notes: "[SAMPLE] Unverified demo entry — no cutoff or fee figures loaded." },
+    update: { sourceName, retrievedOn: SAMPLE_RETRIEVED_ON, verified: false, notes: SAMPLE_NOTE },
+    create: { collegeName, city, state, exam, course, sourceUrl, sourceName, retrievedOn: SAMPLE_RETRIEVED_ON, verified: false, notes: SAMPLE_NOTE },
   });
 }
 console.log(`Seeded sample data. Login with e.g. admin@raah.local / teacher@raah.local / aarav@raah.local, password: ${PASSWORD}`);

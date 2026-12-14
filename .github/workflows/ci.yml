@@ -17,3 +17,75 @@ jobs:
       - name: Frontend npm audit (production deps)
         working-directory: frontend
         run: npm ci --ignore-scripts && npm audit --omit=dev
+
+  backend:
+    name: Backend typecheck & tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: raah
+          POSTGRES_PASSWORD: raah
+          POSTGRES_DB: raah_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://raah:raah@localhost:5432/raah_test
+      JWT_ACCESS_SECRET: ci-test-jwt-secret-at-least-32-characters-long
+      AI_INTERNAL_TOKEN: ci-test-ai-internal-token-123456
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Migrate test database
+        working-directory: backend
+        run: npx prisma migrate deploy
+      - name: Typecheck
+        working-directory: backend
+        run: npm run typecheck
+      - name: Run tests
+        working-directory: backend
+        run: npm test
+
+  ai-service:
+    name: AI service pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install Python dependencies
+        working-directory: ai-service
+        run: pip install -r requirements.txt pytest
+      - name: Run pytest
+        working-directory: ai-service
+        run: pytest -q
+
+  frontend:
+    name: Frontend typecheck & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Build
+        working-directory: frontend
+        run: npm run build

@@ -11,7 +11,7 @@ history was supplied with the archive.
 | H-3 | backend port unpublished; `TRUST_PROXY_HOPS`; nginx overwrites `X-Forwarded-For`; per-account failed-login lock | `ratelimit.test.ts` |
 | H-2 | strict limiter only on credential routes; login keyed by IP+email | `ratelimit.test.ts` |
 | M-3 | production exits unless `COOKIE_SECURE=true`; CSP / X-Frame-Options / Referrer-Policy / HSTS in nginx; fonts self-hosted | `config.test.ts` |
-| M-1 | verified email required for student, upload and AI routes | `verification.test.ts` |
+| M-1 | email verification disabled for hackathon demo (no SMTP); students auto-verified on register | `verification.test.ts` |
 | M-2 | per-user daily AI quota, resume cap, storage alert | `quota.test.ts` |
 | M-4, L-1, L-3, L-4 | no access token in JSON; atomic refresh; one live reset link; password to delete account | `auth-lifecycle.test.ts` |
 | L-12 (part) | single frontend lockfile (npm) | build |

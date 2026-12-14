@@ -6,7 +6,12 @@ export class ApiError extends Error {
 }
 interface Envelope<T> { success: boolean; data?: T; error?: { code: string; message: string; details?: unknown } }
 
-const csrf = () => document.cookie.split("; ").find((c) => c.startsWith("raah_csrf="))?.split("=")[1] ?? "";
+const csrf = () => {
+  const pair = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("raah_csrf="));
+  if (!pair) return "";
+  try { return decodeURIComponent(pair.slice("raah_csrf=".length)); }
+  catch { return ""; }
+};
 
 async function refreshOnce(): Promise<void> {
   try { await raw("POST", "/auth/refresh", undefined, false); }
@@ -18,9 +23,10 @@ async function refreshOnce(): Promise<void> {
 
 async function raw<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
   const isForm = body instanceof FormData;
+  const csrfToken = method === "GET" ? "" : csrf();
   const res = await fetch(`${BASE}${path}`, {
     method, credentials: "include",
-    headers: { ...(body && !isForm ? { "Content-Type": "application/json" } : {}), ...(method !== "GET" ? { "X-CSRF-Token": csrf() } : {}) },
+    headers: { ...(body && !isForm ? { "Content-Type": "application/json" } : {}), ...(method !== "GET" && csrfToken ? { "X-CSRF-Token": csrfToken } : {}) },
     body: body ? (isForm ? (body as FormData) : JSON.stringify(body)) : undefined,
   }).catch(() => { throw new ApiError(0, "NETWORK", "You appear to be offline. Your progress is safe."); });
   if (res.status === 401 && retry && !path.startsWith("/auth/")) {

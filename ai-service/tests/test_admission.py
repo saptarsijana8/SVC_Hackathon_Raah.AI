@@ -1,6 +1,7 @@
 from app.schemas.models import AdmissionProfile, AdmissionRecommendIn, Reference
 from app.services import admission
 from tests.conftest import H
+from datetime import date
 
 
 def ref(**kw):
@@ -21,22 +22,44 @@ def test_potential_when_slightly_below():
 
 def test_not_established_when_far_below_and_never_says_not_eligible():
     m = admission.classify(AdmissionProfile(exam="JEE Main", score=70), ref())
-    assert m["status"] == "NOT_ESTABLISHED" and "not eligible" not in " ".join(m["reasons"]).lower()
+    assert m["status"] == "UNLIKELY" and "not eligible" not in " ".join(m["reasons"]).lower()
+
+
+def test_unverified_cutoff_cannot_confirm_eligibility_or_fit():
+    m = admission.classify(AdmissionProfile(exam="JEE Main", score=99), ref(verified=False))
+    assert m["status"] == "INSUFFICIENT_DATA" and m["fit_estimate"] is None
+    assert "not been verified" in " ".join(m["reasons"])
 
 
 def test_no_cutoff_data_is_not_invented():
     m = admission.classify(AdmissionProfile(exam="JEE Main", score=99), ref(closing_percentile=None, closing_year=None))
-    assert m["status"] == "NOT_ESTABLISHED" and m["fit_estimate"] is None
+    assert m["status"] == "INSUFFICIENT_DATA" and m["fit_estimate"] is None
+
+
+def test_missing_cutoff_year_cannot_confirm_eligibility():
+    m = admission.classify(AdmissionProfile(exam="JEE Main", score=99), ref(closing_year=None))
+    assert m["status"] == "INSUFFICIENT_DATA" and m["fit_estimate"] is None
+
+
+def test_outdated_cutoff_cannot_confirm_eligibility():
+    old_year = date.today().year - admission.MAX_CUTOFF_AGE_YEARS - 1
+    m = admission.classify(AdmissionProfile(exam="JEE Main", score=99), ref(closing_year=old_year))
+    assert m["status"] == "INSUFFICIENT_DATA" and m["fit_estimate"] is None
 
 
 def test_exam_mismatch_not_compared():
     m = admission.classify(AdmissionProfile(exam="MHT-CET", score=99), ref())
-    assert m["status"] == "NOT_ESTABLISHED" and "cannot be compared" in m["reasons"][0]
+    assert m["status"] == "INSUFFICIENT_DATA" and "cannot be compared" in m["reasons"][0]
 
 
 def test_pcm_minimum_downgrades():
     m = admission.classify(AdmissionProfile(exam="JEE Main", score=99, pcm_percent=40), ref(min_pcm_percent=75))
-    assert m["status"] == "NOT_ESTABLISHED"
+    assert m["status"] == "UNLIKELY"
+
+
+def test_unverified_pcm_minimum_does_not_affect_classification():
+    m = admission.classify(AdmissionProfile(exam="JEE Main", score=99, pcm_percent=40), ref(min_pcm_percent=75, verified=False))
+    assert m["status"] == "INSUFFICIENT_DATA"
 
 
 def test_budget_flag_and_sources_always_present():

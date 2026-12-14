@@ -2,12 +2,16 @@
 the platform holds. Nothing is estimated by a language model, and no cutoff is ever invented."""
 from __future__ import annotations
 
+from datetime import date
+
 from app.schemas.models import AdmissionChatIn, AdmissionProfile, AdmissionRecommendIn, LLMChatOut, Reference
 from app.services import llm
 
-ELIGIBLE, POTENTIAL, NOT_ESTABLISHED = "ELIGIBLE", "POTENTIAL", "NOT_ESTABLISHED"
-STATUS_LABEL = {ELIGIBLE: "Eligible", POTENTIAL: "Potentially eligible", NOT_ESTABLISHED: "Eligibility not established"}
+ELIGIBLE, POTENTIAL, UNLIKELY, INSUFFICIENT = "ELIGIBLE", "POTENTIAL", "UNLIKELY", "INSUFFICIENT_DATA"
+NOT_ESTABLISHED = INSUFFICIENT  # Backward-compatible name for callers/tests.
+STATUS_LABEL = {ELIGIBLE: "At or above historical cutoff", POTENTIAL: "Borderline", UNLIKELY: "Below historical cutoff", INSUFFICIENT: "Insufficient verified data"}
 NEAR_MARGIN = 3.0  # percentile points below last closing that still counts as "potentially eligible"
+MAX_CUTOFF_AGE_YEARS = 3
 
 DISCLAIMER = (
     "These are guidance signals based on the reference data listed, not admission predictions. Cutoffs change every year and vary "
@@ -33,8 +37,14 @@ def classify(p: AdmissionProfile, r: Reference) -> dict:
 
     if p.exam and _norm(p.exam) != _norm(r.exam):
         reasons.append(f"Our cutoff data for this course is for {r.exam}, but your profile lists {p.exam}, so it cannot be compared.")
+    elif not r.verified:
+        reasons.append("This reference has not been verified. Its figures are shown for review only and cannot establish eligibility.")
     elif r.closing_percentile is None:
         reasons.append("We do not have verified closing-cutoff data for this college and course yet, so eligibility cannot be established from our data.")
+    elif r.closing_year is None:
+        reasons.append("The verified cutoff has no recorded year, so it cannot be used for a reliable historical comparison.")
+    elif r.closing_year < date.today().year - MAX_CUTOFF_AGE_YEARS:
+        reasons.append(f"The last recorded cutoff is from {r.closing_year}, more than {MAX_CUTOFF_AGE_YEARS} years old. We cannot use outdated data to classify eligibility.")
     elif p.score is None:
         reasons.append(f"Add your expected {r.exam} score or percentile to compare it with the last published closing value.")
     else:
@@ -42,17 +52,18 @@ def classify(p: AdmissionProfile, r: Reference) -> dict:
         yr = f" ({r.closing_year})" if r.closing_year else ""
         if margin >= 0:
             status = ELIGIBLE
-            reasons.append(f"Your entered score {p.score:g} is at or above the last published closing value of {r.closing_percentile:g}{yr}.")
+            reasons.append(f"Your entered score {p.score:g} is at or above the last published closing value of {r.closing_percentile:g}{yr}. This is a historical comparison, not an admission guarantee.")
         elif margin >= -NEAR_MARGIN:
             status = POTENTIAL
             reasons.append(f"Your entered score {p.score:g} is {abs(margin):g} points below the last published closing value of {r.closing_percentile:g}{yr}; this is close enough that it may be worth keeping as an option.")
         else:
-            reasons.append(f"Your entered score {p.score:g} is {abs(margin):g} points below the last published closing value of {r.closing_percentile:g}{yr}. That does not rule out other categories, quotas or rounds.")
+            status = UNLIKELY
+            reasons.append(f"Your entered score {p.score:g} is {abs(margin):g} points below the last published closing value of {r.closing_percentile:g}{yr}. Other categories, quotas or rounds may differ.")
 
-    if r.min_pcm_percent is not None and p.pcm_percent is not None and p.pcm_percent < r.min_pcm_percent:
-        status = NOT_ESTABLISHED
+    if r.verified and r.min_pcm_percent is not None and p.pcm_percent is not None and p.pcm_percent < r.min_pcm_percent:
+        status = UNLIKELY
         reasons.append(f"The listed minimum PCM percentage is {r.min_pcm_percent:g}%; your entered value is {p.pcm_percent:g}%.")
-    elif r.min_pcm_percent is not None:
+    elif r.verified and r.min_pcm_percent is not None:
         reasons.append(f"Minimum PCM requirement on record: {r.min_pcm_percent:g}%.")
 
     if r.annual_fee_inr is not None and p.budget_max_inr is not None and r.annual_fee_inr > p.budget_max_inr:
@@ -63,10 +74,11 @@ def classify(p: AdmissionProfile, r: Reference) -> dict:
         reasons.append(f"Located in {r.state}, your preferred state.")
 
     # Transparent "fit estimate": only computed when real cutoff data exists. 70 at the cutoff, ±6 per percentile point.
-    fit = None if margin is None else int(max(5, min(98, round(70 + 6 * margin))))
+    fit = None if margin is None or not r.verified else int(max(5, min(98, round(70 + 6 * margin))))
     return {
         "reference_id": r.id, "college_name": r.college_name, "city": r.city, "state": r.state, "course": r.course, "exam": r.exam,
-        "annual_fee_inr": r.annual_fee_inr, "status": status, "status_label": STATUS_LABEL[status], "fit_estimate": fit,
+        "annual_fee_inr": r.annual_fee_inr, "closing_percentile": r.closing_percentile, "closing_year": r.closing_year,
+        "status": status, "status_label": STATUS_LABEL[status], "fit_estimate": fit,
         "margin": margin, "reasons": reasons, "flags": flags,
         "source": {"name": r.source_name, "url": r.source_url, "retrieved_on": r.retrieved_on, "verified": r.verified},
     }
@@ -74,9 +86,9 @@ def classify(p: AdmissionProfile, r: Reference) -> dict:
 
 def recommend(body: AdmissionRecommendIn) -> dict:
     matches = [classify(body.profile, r) for r in body.references]
-    order = {ELIGIBLE: 0, POTENTIAL: 1, NOT_ESTABLISHED: 2}
+    order = {ELIGIBLE: 0, POTENTIAL: 1, UNLIKELY: 2, INSUFFICIENT: 3}
     matches.sort(key=lambda m: (order[m["status"]], -(m["margin"] if m["margin"] is not None else -1e9), "preferred_state" not in m["flags"], m["college_name"]))
-    with_data = sum(1 for r in body.references if r.closing_percentile is not None)
+    with_data = sum(1 for r in body.references if r.verified and r.closing_percentile is not None)
     summary = {s: sum(1 for m in matches if m["status"] == s) for s in order}
     notes = []
     if body.references and with_data == 0:
@@ -89,7 +101,12 @@ def recommend(body: AdmissionRecommendIn) -> dict:
 
 def _fmt_ref(r: Reference) -> str:
     bits = [f"{r.college_name} ({r.city or r.state or 'location n/a'}) - {r.course} via {r.exam}"]
-    bits.append(f"last closing {r.closing_percentile:g} ({r.closing_year})" if r.closing_percentile is not None else "no verified closing cutoff on file")
+    if r.closing_percentile is None:
+        bits.append("no verified closing cutoff on file")
+    elif not r.verified:
+        bits.append(f"unverified closing figure {r.closing_percentile:g} ({r.closing_year or 'year not recorded'})")
+    else:
+        bits.append(f"last published closing {r.closing_percentile:g} ({r.closing_year or 'year not recorded'})")
     if r.annual_fee_inr is not None:
         bits.append(f"annual fee ₹{r.annual_fee_inr:,}")
     if r.min_pcm_percent is not None:

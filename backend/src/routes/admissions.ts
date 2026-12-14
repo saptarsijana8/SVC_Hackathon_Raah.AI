@@ -102,3 +102,9 @@ admissionsRouter.get("/conversations/:id", wrap(async (req, res) => {
   if (!c) throw notFound("Conversation not found");
   ok(res, c);
 }));
+admissionsRouter.delete("/conversations/:id", wrap(async (req, res) => {
+  const convo = await prisma.chatConversation.findFirst({ where: { id: req.params.id, userId: req.user!.id }, select: { id: true } });
+  if (!convo) throw notFound("Conversation not found");
+  await prisma.chatConversation.delete({ where: { id: convo.id } });
+  ok(res, { deleted: true });
+}));

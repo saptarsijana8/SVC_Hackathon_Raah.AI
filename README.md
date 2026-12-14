@@ -9,7 +9,7 @@ Raah.AI is an education and career guidance app for Indian students. It combines
 - `ai-service/`: FastAPI services for admissions, careers, learning, resumes, interviews and academic support.
 - `docker-compose.yml`: PostgreSQL, API, AI service and frontend orchestration.
 
-The existing authentication, onboarding, student, admission, resume, career, learning, interview, academic, profile, teacher and admin screens now use the existing APIs. The UI typecheck and production build pass; validate the full workflows against a configured database and AI service before deployment.
+The existing authentication, onboarding, student, admission, resume, career, learning, interview, academic, profile, teacher and admin screens use the existing APIs. Onboarding now retains and verifies submitted answers; admission comparisons use verified references and provide persistent conversation retrieval. The UI typecheck and production build pass; validate all workflows against a configured database and AI service before deployment.
 
 ## Local setup
 
@@ -73,3 +73,5 @@ docker compose up
 Docker checks require Docker Engine. Backend tests that launch the AI service need Python available as `python3`; on Windows, configure that executable for the test runner or run those integration tests in WSL/Linux.
 
 See `docs/API_SPECIFICATION.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/SECURITY.md` and `docs/TESTING.md` for more detail.
+
+Project progress and known verification limits are tracked in [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [CHANGELOG.md](CHANGELOG.md), [docs/API_INTEGRATION_AUDIT.md](docs/API_INTEGRATION_AUDIT.md) and [docs/HACKATHON_DEMO.md](docs/HACKATHON_DEMO.md).

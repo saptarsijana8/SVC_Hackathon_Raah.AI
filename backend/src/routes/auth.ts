@@ -44,11 +44,10 @@ authRouter.post("/register", authLimiter, wrap(async (req, res) => {
   const data = body(req, registerSchema);
   if (await prisma.user.findUnique({ where: { email: data.email } })) throw conflict("An account with this email already exists");
   const user = await prisma.user.create({
-    data: { name: data.name, email: data.email, passwordHash: await argon2.hash(data.password, ARGON), role: "STUDENT", studentProfile: { create: {} } },
+    data: { name: data.name, email: data.email, passwordHash: await argon2.hash(data.password, ARGON), role: "STUDENT", emailVerifiedAt: new Date(), studentProfile: { create: {} } },
   });
-  const code = await createVerification(user.id, user.email);
   await startSession(res, user);
-  ok(res, { user: publicUser(user), ...(env.EXPOSE_DEV_TOKENS ? { devVerificationCode: code } : {}) }, 201);
+  ok(res, { user: publicUser(user) }, 201);
 }));
 
 authRouter.post("/login", loginLimiter, wrap(async (req, res) => {

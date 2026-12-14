@@ -58,6 +58,10 @@ def evaluate(b: EvaluateIn) -> dict:
     sentences = [s for s in re.split(r"[.!?\n]+", ans) if s.strip()]
     concepts = _concepts(b.key_concepts)
 
+    lower_words = [w.lower() for w in words]
+    unique_ratio = len(set(lower_words)) / max(1, n)
+    stuffed = (n >= 10 and unique_ratio < 0.45) or (n >= 15 and len(sentences) < 2 and (n / max(1, len(sentences))) > 28)
+
     covered, missing = [], []
     for c in concepts:
         (covered if c["keywords"] and any(k in low for k in c["keywords"]) else missing).append(c["label"])
@@ -70,6 +74,9 @@ def evaluate(b: EvaluateIn) -> dict:
         relevance = int(round(min(1.0, overlap * 2) * 100))
         rel_basis = f"Your answer reuses {round(overlap * 100)}% of the question's key terms (keyword-based estimate; ideas can't be checked automatically)"
         covered, missing = [], [c["label"] for c in concepts]
+    if stuffed:
+        relevance = min(relevance, 40)
+        rel_basis += " (capped due to keyword repetition or lack of sentence structure)"
 
     behavioural = b.kind in ("Behavioural", "College admission") or (b.focus or "").lower() in ("project depth",)
     if behavioural:
@@ -85,7 +92,8 @@ def evaluate(b: EvaluateIn) -> dict:
     length_ok = min(1.0, n / 50)
     sent_ok = 1.0 if 8 <= avg_len <= 28 else 0.6
     filler = len(FILLER.findall(ans)) / max(1, n)
-    clarity = int(round(100 * (0.5 * length_ok + 0.3 * sent_ok + 0.2 * (1 - min(1.0, filler * 10)))))
+    diversity_factor = 1.0 if unique_ratio >= 0.45 else max(0.25, unique_ratio / 0.55)
+    clarity = int(round(100 * (0.5 * length_ok + 0.3 * sent_ok + 0.2 * (1 - min(1.0, filler * 10))) * diversity_factor))
     cl_basis = f"{n} words; average sentence {avg_len:.0f} words; filler words {round(filler * 100)}%"
 
     nums = len(re.findall(r"\d", ans))

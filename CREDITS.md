@@ -1,14 +1,17 @@
 # Credits and provenance
 
-This file records third-party material so provenance is clear. Authors: fill in the bracketed items.
-
-| Material | Use | Licence / source |
+| Material | Use | Tool / source |
 |---|---|---|
-| npm and PyPI dependencies | Installed packages, not copied | See each package's licence; run `npx license-checker --production` and `pip-licenses` before release |
-| Fonts (self-hosted in `frontend`) | UI typography | [record exact families, files and SIL OFL notices here] |
-| `frontend/public/assets/*.png` | Logo and hero artwork | [record who made them, tool or prompt used, and the licence] |
-| Learning resource links (`ai-service/app/data/resources.py`) | Links only, no copied text | Publishers named in the file |
-| College and exam reference data | Seed rows are unverified samples with no cutoffs or fees | Official portals, see `docs/` |
-| AI assistance | [list any AI tools or generators used for code, copy or images] | [state your event's rules on AI assistance] |
+| Frontend design | UI layout and visual design | Figma (design); implemented in React (`frontend/src/App.tsx`, `frontend/src/styles/`) by the team |
+| Database design and related code | Prisma schema, migrations, queries | Generated and refined with Claude (Anthropic) (`backend/prisma/schema.prisma`, `backend/prisma/migrations/`, `backend/src/`), reviewed by the team |
+| Development environment | Coding assistance, setup & debugging | Antigravity (AI coding IDE) — environment setup, database migrations/seeding, auth flow updates, and GitHub deployment |
+| Logo (`frontend/public/assets/raah-logo.png`) | Branding | Generated with Google's Gemini image model ("Nano Banana") |
+| Hero image (`frontend/public/assets/raah-hero.png`) | Landing page | Generated with Google's Gemini image model ("Nano Banana") |
+| Fonts (self-hosted) | Typography | Fraunces, Plus Jakarta Sans, and JetBrains Mono via `@fontsource/*` (SIL Open Font License 1.1) |
+| npm and PyPI dependencies | Installed packages, not copied | See each package's licence |
+| Learning resource links | Links only, no copied text | Publishers named in `ai-service/app/data/resources.py` |
+| College and exam reference data | Sample rows, unverified | Official portals listed in `docs/` |
 
-The project has no `LICENSE` file yet. Choose one deliberately (for example MIT or Apache-2.0) and add it at the repo root.
+## AI assistance statement
+Parts of this project were built with AI tools: Claude (database and application code), Antigravity (development environment, setup, and debugging), Gemini image generation (logo and hero artwork), and Figma for design.
+All AI-generated output was reviewed, tested and integrated by the team.
